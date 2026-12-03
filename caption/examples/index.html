@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Studio · 视频 Caption 机检复核平台</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --white: #ffffff;
+      --border: #e5e6eb;
+      --border-light: #f0f1f5;
+      --text: #1d2129;
+      --text-2: #4e5969;
+      --text-3: #86909c;
+      --blue: #1677ff;
+      --blue-hover: #4096ff;
+      --blue-bg: #e8f3ff;
+      --green: #00b42a;
+      --green-bg: #e8ffea;
+      --orange: #ff7d00;
+      --orange-bg: #fff7e8;
+      --red: #f53f3f;
+      --red-bg: #ffece8;
+      --hl-bg: #fff3bf;
+      --hl-border: #fab005;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12.5px;
+      line-height: 1.5;
+      display: flex;
+    }
+
+    /* ===== Left Navigation Sidebar (Data Studio Style) ===== */
+    .sidebar {
+      width: 172px;
+      flex-shrink: 0;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    .side-logo {
+      height: 48px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-light);
+      font-weight: 700;
+      font-size: 14px;
+      color: #0f172a;
+    }
+    .logo-mark {
+      width: 22px; height: 22px; border-radius: 5px;
+      background: linear-gradient(135deg, #1677ff 0%, #3b82f6 100%);
+      color: #fff; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .side-nav { flex: 1; overflow-y: auto; padding: 10px 8px; }
+    .nav-group-title {
+      font-size: 11px; color: var(--text-3); padding: 8px 10px 4px;
+      letter-spacing: 0.3px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 6px; margin-bottom: 2px;
+      color: var(--text-2); cursor: pointer; text-decoration: none;
+      font-size: 12.5px; transition: all 0.15s; position: relative;
+    }
+    .nav-item:hover { background: #f2f3f5; color: var(--text); }
+    .nav-item.active {
+      background: var(--blue-bg); color: var(--blue); font-weight: 600;
+    }
+    .nav-item.active::before {
+      content: ""; position: absolute; left: 0; top: 6px; bottom: 6px;
+      width: 3px; border-radius: 2px; background: var(--blue);
+    }
+    .nav-icon { width: 15px; text-align: center; font-size: 13px; opacity: 0.85; }
+    .nav-badge {
+      margin-left: auto; background: var(--red-bg); color: var(--red);
+      font-size: 10.5px; padding: 0 5px; border-radius: 8px; font-weight: 600;
+    }
+    .side-footer {
+      padding: 10px 12px; border-top: 1px solid var(--border-light);
+      font-size: 11.5px; color: var(--text-3);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .avatar {
+      width: 24px; height: 24px; border-radius: 50%; background: #dbeafe; color: #1d4ed8;
+      font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ===== Main Content Shell ===== */
+    .main-shell {
+      flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh;
+    }
+    .header-bar {
+      height: 48px; flex-shrink: 0; background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-3); }
+    .breadcrumb strong { color: var(--text); font-weight: 600; }
+    .header-ops { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    /* Compact Enterprise Buttons */
+    button, select, .link-btn {
+      font-family: inherit; font-size: 12px; padding: 5px 10px;
+      border-radius: 4px; border: 1px solid #d9d9d9; background: #fff; color: var(--text);
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+      transition: all 0.12s;
+    }
+    button:hover, .link-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); color: #fff; }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--blue); padding: 2px 6px; }
+    .btn-ghost:hover { background: var(--blue-bg); border-color: transparent; }
+    .btn-xs { padding: 2px 7px; font-size: 11.5px; }
+    .tag {
+      display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 3px;
+      font-size: 11px; font-weight: 500; line-height: 1.4;
+    }
+    .tag-blue { background: var(--blue-bg); color: var(--blue); }
+    .tag-orange { background: var(--orange-bg); color: var(--orange); }
+    .tag-green { background: var(--green-bg); color: var(--green); }
+    .tag-red { background: var(--red-bg); color: var(--red); }
+    .tag-gray { background: #f2f3f5; color: var(--text-2); }
+
+    /* ===== Views Container ===== */
+    .view-pane { display: none; flex: 1; overflow-y: auto; padding: 12px 14px 24px; }
+    .view-pane.active { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ===== Upper Split: Video + 4-Tab Panel ===== */
+    .top-split {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 12px;
+      min-height: 365px;
+    }
+    .panel {
+      background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .panel-subbar {
+      padding: 7px 12px; border-bottom: 1px solid var(--border-light);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #fafafa; font-size: 12px;
+    }
+
+    /* Video Stage */
+    .video-box {
+      position: relative; background: #111827; height: 245px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .video-box video { width: 100%; height: 100%; object-fit: contain; display: none; }
+    .sim-canvas {
+      width: 100%; height: 100%; padding: 14px 18px; color: #e5e7eb;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: radial-gradient(circle at 35% 30%, #1f2937 0%, #0b0f19 80%);
+    }
+    .sim-top { display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; }
+    .sim-mid { text-align: center; padding: 6px 14px; }
+    .sim-tc { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 22px; font-weight: 700; color: #60a5fa; }
+    .sim-sub { margin-top: 6px; font-size: 12.5px; color: #d1d5db; max-width: 480px; margin-inline: auto; }
+    .sim-bar-bg { height: 5px; background: rgba(255,255,255,0.16); border-radius: 3px; overflow: hidden; }
+    .sim-bar-fg { height: 100%; width: 0%; background: var(--blue); transition: width 0.1s linear; }
+
+    /* Player Controls + Iconic Blue Segment Pill Bar */
+    .player-footer { padding: 8px 12px; display: flex; flex-direction: column; gap: 7px; background: #fff; }
+    .player-ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .shot-pill-bar {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      padding-top: 4px; border-top: 1px dashed var(--border-light);
+    }
+    .shot-pill {
+      padding: 3px 9px; border-radius: 3px; font-size: 11.5px; border: 1px solid #d9d9d9;
+      background: #f7f8fa; color: var(--text-2); cursor: pointer;
+    }
+    .shot-pill:hover { border-color: var(--blue); color: var(--blue); }
+    .shot-pill.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 500; }
+    .shot-pill.has-warn { border-color: #ffd591; background: #fff7e6; color: #d46b08; }
+    .shot-pill.has-warn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .chk-inline { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-2); cursor: pointer; }
+
+    /* Right 4-Tab Inspector (Matches Data Studio) */
+    .tabs-bar {
+      display: flex; align-items: center; border-bottom: 1px solid var(--border);
+      padding: 0 12px; background: #fff; flex-shrink: 0;
+    }
+    .tab-item {
+      padding: 9px 12px; font-size: 12.5px; color: var(--text-2); cursor: pointer;
+      border-bottom: 2px solid transparent; display: inline-flex; align-items: center; gap: 5px;
+      margin-bottom: -1px;
+    }
+    .tab-item:hover { color: var(--blue); }
+    .tab-item.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+    .tab-content { flex: 1; overflow-y: auto; padding: 10px 12px; max-height: 325px; }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
+    .sys-notice {
+      background: #f0f7ff; border: 1px solid #bae0ff; color: #0958d9;
+      padding: 6px 10px; border-radius: 4px; font-size: 12px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .fb-filter-row {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px;
+    }
+    .filter-pills { display: flex; gap: 4px; }
+    .fpill {
+      padding: 2px 8px; font-size: 11.5px; border-radius: 10px; border: 1px solid transparent;
+      background: #f2f3f5; color: var(--text-2); cursor: pointer;
+    }
+    .fpill.active { background: var(--blue-bg); color: var(--blue); border-color: #91caff; font-weight: 500; }
+
+    .fb-item {
+      border: 1px solid var(--border); border-radius: 5px; padding: 8px 10px; margin-bottom: 8px;
+      background: #fff; transition: all 0.15s;
+    }
+    .fb-item.focused { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.14); }
+    .fb-item.confirmed { background: #f6ffed; border-color: #b7eb8f; }
+    .fb-item.rejected { background: #fafafa; opacity: 0.72; }
+    .fb-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+    .fb-diff {
+      background: #f7f8fa; border: 1px solid var(--border-light); border-radius: 4px;
+      padding: 6px 8px; font-size: 12px; margin-bottom: 5px;
+    }
+    .del-txt { background: #ffccc7; color: #cf1322; text-decoration: line-through; padding: 0 3px; border-radius: 2px; }
+    .ins-txt { background: #d9f7be; color: #237804; font-weight: 600; padding: 0 3px; border-radius: 2px; }
+    .fb-note { font-size: 11.5px; color: var(--text-2); margin-bottom: 6px; }
+    .fb-ops { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Data Tables inside Tabs & Ledger */
+    table.ds-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.ds-table th, table.ds-table td {
+      padding: 7px 8px; border-bottom: 1px solid var(--border-light); text-align: left;
+    }
+    table.ds-table th { background: #f7f8fa; color: var(--text-2); font-weight: 600; }
+    table.ds-table tr:hover td { background: #fafbfd; }
+    .raw-pre {
+      white-space: pre-wrap; font-size: 12px; line-height: 1.65; color: var(--text-2);
+      background: #f7f8fa; border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px;
+    }
+
+    /* ===== Lower Section: Dual-Track Visual | Audio Table ===== */
+    .caption-panel {
+      background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+      display: flex; flex-direction: column;
+    }
+    .caption-toolbar {
+      padding: 8px 14px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .seg-switch { display: inline-flex; border: 1px solid #d9d9d9; border-radius: 4px; overflow: hidden; }
+    .seg-switch button { border: none; border-radius: 0; padding: 4px 10px; background: #fff; }
+    .seg-switch button.active { background: var(--blue); color: #fff; }
+
+    .dual-header {
+      display: grid; grid-template-columns: 112px 1.25fr 1fr;
+      background: #f7f8fa; border-bottom: 1px solid var(--border);
+      font-weight: 600; color: var(--text-2); font-size: 12px;
+    }
+    .dual-header > div { padding: 7px 12px; border-right: 1px solid var(--border-light); }
+    .dual-header > div:last-child { border-right: none; }
+
+    .shot-row {
+      display: grid; grid-template-columns: 112px 1.25fr 1fr;
+      border-bottom: 1px solid var(--border-light); transition: background 0.2s;
+    }
+    .shot-row.merged-row { grid-template-columns: 112px 1fr; }
+    .shot-row:last-child { border-bottom: none; }
+    .shot-row.flash { background: #e6f4ff !important; }
+    .shot-col { padding: 10px 12px; border-right: 1px solid var(--border-light); }
+    .shot-col:last-child { border-right: none; }
+    .shot-meta-col {
+      background: #fafbfc; display: flex; flex-direction: column; gap: 5px; align-items: flex-start;
+    }
+    .tc-text { font-family: ui-monospace, monospace; font-size: 11px; color: var(--text-3); }
+
+    .cap-text { font-size: 12.5px; line-height: 1.72; color: var(--text); }
+    .inline-diff-wrap {
+      background: var(--hl-bg); border-bottom: 2px solid var(--hl-border);
+      padding: 1px 4px; border-radius: 3px; cursor: pointer;
+    }
+    .inline-diff-wrap:hover { background: #ffe066; }
+    .inline-accepted { background: #e8ffea; border-bottom: 1px solid #52c41a; padding: 0 3px; border-radius: 2px; }
+    .edit-box {
+      width: 100%; min-height: 66px; border: 1px solid var(--blue); border-radius: 4px;
+      padding: 6px 8px; font-family: inherit; font-size: 12.5px; line-height: 1.6; display: none;
+    }
+    .shot-row.editing .edit-box { display: block; }
+    .shot-row.editing .cap-text { display: none; }
+
+    /* ===== Ledger Sub-View ===== */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; }
+    .kpi-num { font-size: 22px; font-weight: 700; margin: 2px 0; color: var(--text); }
+
+    @media (max-width: 1100px) {
+      .sidebar { width: 145px; }
+      .top-split { grid-template-columns: 1fr; }
+      .dual-header, .shot-row { grid-template-columns: 95px 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== Left Sidebar ===== -->
+<aside class="sidebar">
+  <div class="side-logo">
+    <div class="logo-mark">DS</div>
+    <span>Data Studio</span>
+  </div>
+  <nav class="side-nav">
+    <div class="nav-group-title">多模态标注平台</div>
+    <div class="nav-item active" id="nav-qa" onclick="switchNav('qa')">
+      <span class="nav-icon">✓</span>
+      <span>Caption 质检</span>
+      <span class="nav-badge" id="sidePendingCount">4</span>
+    </div>
+    <div class="nav-item" id="nav-ledger" onclick="switchNav('ledger')">
+      <span class="nav-icon">▤</span>
+      <span>批次台账与复盘</span>
+    </div>
+    <div class="nav-item" onclick="alert('提示：视频切片入库与抽样分派由上游数据池完成，当前工作台聚焦「机检导入 → 人工终审」环节。')">
+      <span class="nav-icon">◫</span>
+      <span>数据集管理</span>
+    </div>
+    <div class="nav-item" onclick="alert('提示：Skill 提示词模板维护于算法跑批仓库，跑批完成后通过顶部「导入算法机检 JSON」写入本平台。')">
+      <span class="nav-icon">⚙</span>
+      <span>机检 Skill 任务</span>
+    </div>
+
+    <div class="nav-group-title" style="margin-top:10px;">规范与知识沉淀</div>
+    <a class="nav-item" href="https://fcn72ireipfh.feishu.cn/wiki/LRkxwvlFTiUCqqkn8LScjGoMntf" target="_blank">
+      <span class="nav-icon">📖</span>
+      <span>飞书美学规范 ↗</span>
+    </a>
+    <a class="nav-item" href="https://fcn72ireipfh.feishu.cn/docx/QDshdLfdjoQmsWxnFIKc6V3knBg" target="_blank">
+      <span class="nav-icon">⚑</span>
+      <span>Badcase 知识库 ↗</span>
+    </a>
+  </nav>
+  <div class="side-footer">
+    <div class="avatar">高</div>
+    <div>
+      <div style="color:var(--text);font-weight:600;">高誉恩</div>
+      <div>研究院数据运营</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== Right Main Shell ===== -->
+<div class="main-shell">
+  <!-- Top Header -->
+  <header class="header-bar">
+    <div class="breadcrumb">
+      <span>多模态视频生成</span> / <span>Caption 质检复核</span> / <strong id="headerTaskId">CAP_20260815_001</strong>
+      <span class="tag tag-orange" id="headerStatusTag" style="margin-left:4px;">机检已完成 · 待人工确认</span>
+    </div>
+    <div class="header-ops">
+      <select id="taskSelect" onchange="switchTask(this.value)"></select>
+      <button onclick="document.getElementById('jsonFile').click()">📥 导入算法机检 JSON</button>
+      <input type="file" id="jsonFile" accept=".json" style="display:none" onchange="importBatchJson(event)" />
+      <button onclick="document.getElementById('mp4File').click()">🎬 挂载本地 MP4</button>
+      <input type="file" id="mp4File" accept="video/*" style="display:none" onchange="loadLocalMp4(event)" />
+      <button class="btn-primary" onclick="exportReviewedJson()">✓ 确认提交并导出 JSON</button>
+    </div>
+  </header>
+
+  <!-- ===== View 1: Main QA Workbench ===== -->
+  <div id="view-qa" class="view-pane active">
+    <!-- Upper Half: Video Player + 4 Tabs -->
+    <div class="top-split">
+      <!-- Left: Video & Shot Pill Strip -->
+      <div class="panel">
+        <div class="panel-subbar">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn-xs" onclick="stepTask(-1)">← 上一条</button>
+            <button class="btn-xs" onclick="stepTask(1)">下一条 →</button>
+            <span style="color:var(--text-3);" id="batchMetaText">Batch-0815-B2</span>
+          </div>
+          <span class="tag tag-blue" id="videoDurationTag">15.0s · 3 分镜</span>
+        </div>
+
+        <div class="video-box">
+          <video id="realVideo" controls playsinline preload="auto"></video>
+          <div id="simCanvas" class="sim-canvas">
+            <div class="sim-top">
+              <span id="simBadge">CAP_20260815_001 · 片段 1</span>
+              <span id="simLoopTag">单段循环：开</span>
+            </div>
+            <div class="sim-mid">
+              <div class="sim-tc" id="simClock">00:00.0 / 00:15.0</div>
+              <div class="sim-sub" id="simDesc">点击下方蓝色分镜条或右侧「定位视频」循环预览片段</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#9ca3af;margin-bottom:4px;">
+                <span id="simRange">当前分镜：0.0s - 4.5s</span>
+                <span>未挂载实片 · 可点右上角「挂载本地 MP4」同步播片</span>
+              </div>
+              <div class="sim-bar-bg"><div id="simBar" class="sim-bar-fg"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-footer">
+          <div class="player-ctrl-row">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button class="btn-primary btn-xs" id="playBtn" onclick="togglePlay()">▶ 播放片段</button>
+              <label class="chk-inline">
+                <input type="checkbox" id="loopChk" checked onchange="syncLoopText()" />
+                循环当前分镜
+              </label>
+              <select id="speedSel" style="padding:2px 5px;font-size:11.5px;" onchange="setPlaySpeed(this.value)">
+                <option value="1">1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </div>
+            <span style="font-size:11.5px;color:var(--text-3);">提示：点击片段可跳至起始位置</span>
+          </div>
+          <!-- Iconic Blue Segment Pills -->
+          <div class="shot-pill-bar" id="shotPillBar"></div>
+        </div>
+      </div>
+
+      <!-- Right: 4-Tab Inspector -->
+      <div class="panel">
+        <div class="tabs-bar">
+          <div class="tab-item" data-tab="segments" onclick="switchTab('segments')">分段记录</div>
+          <div class="tab-item" data-tab="entities" onclick="switchTab('entities')">ID管理</div>
+          <div class="tab-item" data-tab="raw" onclick="switchTab('raw')">质检前原稿</div>
+          <div class="tab-item active" data-tab="feedback" onclick="switchTab('feedback')">
+            修改反馈 <span class="tag tag-red" id="tabPendingTag">4</span>
+          </div>
+        </div>
+
+        <div class="tab-content">
+          <!-- Tab: Segments -->
+          <div id="tab-segments" class="tab-page">
+            <table class="ds-table">
+              <thead>
+                <tr><th>分镜片段</th><th>开始(s)</th><th>结束(s)</th><th>时长</th><th>操作</th></tr>
+              </thead>
+              <tbody id="segTbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Tab: Entity IDs -->
+          <div id="tab-entities" class="tab-page">
+            <div style="font-size:11.5px;color:var(--text-3);margin-bottom:8px;">
+              跨分镜主体编号与空间基准锚点（重点核查画面左右与主体左右一致性）：
+            </div>
+            <table class="ds-table">
+              <thead>
+                <tr><th>ID</th><th>主体特征</th><th>出现分镜</th><th>方位基准</th></tr>
+              </thead>
+              <tbody id="entTbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Tab: Raw Draft -->
+          <div id="tab-raw" class="tab-page">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:11.5px;color:var(--text-3);">外包初标提交原稿（未含机检修改）</span>
+              <button class="btn-xs" onclick="copyRawDraft()">复制原稿</button>
+            </div>
+            <div id="rawDraftBox" class="raw-pre"></div>
+          </div>
+
+          <!-- Tab: AI Pre-check Feedback -->
+          <div id="tab-feedback" class="tab-page active">
+            <div class="sys-notice">
+              <span id="feedbackNotice"></span>
+              <button class="btn-primary btn-xs" onclick="acceptAllPending()">一键全部确认</button>
+            </div>
+            <div class="fb-filter-row">
+              <div class="filter-pills">
+                <span class="fpill active" data-f="all" onclick="setFbFilter('all')">全部</span>
+                <span class="fpill" data-f="pending" onclick="setFbFilter('pending')">待确认</span>
+                <span class="fpill" data-f="confirmed" onclick="setFbFilter('confirmed')">已采纳</span>
+                <span class="fpill" data-f="rejected" onclick="setFbFilter('rejected')">已恢复原稿</span>
+              </div>
+              <span style="font-size:11.5px;color:var(--text-3);" id="fbCountText"></span>
+            </div>
+            <div id="fbList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lower Half: Dual-Track Visual | Audio Caption Table -->
+    <div class="caption-panel">
+      <div class="caption-toolbar">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">Caption 分镜复核正文</strong>
+          <div class="seg-switch">
+            <button id="btnDual" class="active" onclick="setCaptionView('dual')">双列查看（画面 ｜ 音频）</button>
+            <button id="btnMerged" onclick="setCaptionView('merged')">合并查看</button>
+          </div>
+          <label class="chk-inline">
+            <input type="checkbox" id="showDiffChk" checked onchange="renderCaptionTable()" />
+            显示机检修改痕迹（Diff）
+          </label>
+          <label class="chk-inline">
+            <input type="checkbox" id="onlyModChk" onchange="renderCaptionTable()" />
+            仅看有修改分镜
+          </label>
+        </div>
+        <span style="font-size:12px;color:var(--text-2);" id="reviewProgressTxt"></span>
+      </div>
+
+      <div id="dualHeader" class="dual-header">
+        <div>分镜时间轴</div>
+        <div>画面描述（Visual Caption）</div>
+        <div>音频描述（Audio Caption）</div>
+      </div>
+      <div id="captionBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== View 2: Batch Ledger & Review (Matches Resume Metrics) ===== -->
+  <div id="view-ledger" class="view-pane">
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div style="color:var(--text-3);font-size:12px;">团队累计验收交付量</div>
+        <div class="kpi-num">20,480 条</div>
+        <div style="color:var(--text-3);font-size:11.5px;">10–15s 动态视频切片为主</div>
+      </div>
+      <div class="kpi-card">
+        <div style="color:var(--text-3);font-size:12px;">个人累计抽检及疑难复核</div>
+        <div class="kpi-num" style="color:var(--blue);">1,820 条</div>
+        <div style="color:var(--text-3);font-size:11.5px;">含核心试标与批次退回仲裁</div>
+      </div>
+      <div class="kpi-card">
+        <div style="color:var(--text-3);font-size:12px;">批次首检返工率变化</div>
+        <div class="kpi-num" style="color:var(--green);">8.00% → 5.71%</div>
+        <div style="color:var(--green);font-size:11.5px;">下降 2.29 个百分点</div>
+      </div>
+      <div class="kpi-card">
+        <div style="color:var(--text-3);font-size:12px;">高频 Top 2 退回原因</div>
+        <div class="kpi-num" style="font-size:15px;margin-top:6px;">方位左右混淆 / 运镜误判</div>
+        <div style="color:var(--text-3);font-size:11.5px;">已沉淀至飞书 A/B 对照卡与 Skill</div>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:14px 16px;">
+      <div style="font-weight:600;font-size:13.5px;margin-bottom:10px;">批次验收与退回归因台账（示例）</div>
+      <table class="ds-table">
+        <thead>
+          <tr><th>批次编号</th><th>交付量</th><th>首检抽检数</th><th>首检退回数</th><th>首检返工率</th><th>Top 高频误判归因</th><th>迭代动作</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Batch-0718-A1</strong></td><td>3,200</td><td>320</td><td>26</td>
+            <td><span class="tag tag-red">8.13%</span></td>
+            <td>固定/跟拍混淆、画面左右与主体左右写反</td>
+            <td>上线《影视美学标注规范》与 A/B 证据对照卡</td>
+          </tr>
+          <tr>
+            <td><strong>Batch-0802-A3</strong></td><td>4,500</td><td>450</td><td>34</td>
+            <td><span class="tag tag-orange">7.56%</span></td>
+            <td>主体左右手混淆、切点漏标</td>
+            <td>外包全员方位专题培训 + 飞书 Badcase 库更新</td>
+          </tr>
+          <tr>
+            <td><strong>Batch-0815-B2</strong></td><td>5,600</td><td>560</td><td>35</td>
+            <td><span class="tag tag-blue">6.25%</span></td>
+            <td>音画描述串栏、冷暖色调描述不一致</td>
+            <td>设计机检 Skill 交算法跑批，导入工作台人工终审</td>
+          </tr>
+          <tr>
+            <td><strong>Batch-0901-B5</strong></td><td>7,180</td><td>718</td><td>41</td>
+            <td><span class="tag tag-green">5.71%</span></td>
+            <td>长镜头复合运镜细粒度偏差</td>
+            <td>持续回流机检驳回项微调 Skill 规则</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+
+
+<script>
+const DEFAULT_TASKS = [
+  {
+    "task_id": "CAP_DEMO_001",
+    "title": "01｜林间小径慢跑",
+    "batch": "素材复核示例",
+    "duration": 13,
+    "entities": [
+      {
+        "id": "主体1",
+        "desc": "穿粉红色拉链运动上衣的跑者",
+        "shots": "片段 1",
+        "note": "面朝镜头，位于小径中央附近。"
+      },
+      {
+        "id": "环境",
+        "desc": "落叶小径与树干",
+        "shots": "片段 1",
+        "note": "小径从人物身后延伸向画面右后方。"
+      }
+    ],
+    "shots": [
+      {
+        "id": "S1",
+        "label": "片段 1",
+        "start": 0,
+        "end": 13,
+        "visual_raw": "镜头从背后拍摄跑者。她穿粉红色运动上衣，屈肘交替摆臂，沿铺着落叶的小径跑动。树间的阳光交替照亮她的脸和衣袖。",
+        "visual_cur": "镜头从正面拍摄跑者。她穿粉红色运动上衣，屈肘交替摆臂，沿铺着落叶的小径跑动。树间的阳光交替照亮她的脸和衣袖。",
+        "audio_raw": "可听见脚踩落叶的沙沙声。",
+        "audio_cur": "源视频无音轨。"
+      }
+    ],
+    "feedbacks": [
+      {
+        "id": "FB_1_1",
+        "shot_id": "S1",
+        "track": "visual",
+        "category": "拍摄方位",
+        "old_text": "镜头从背后拍摄跑者",
+        "new_text": "镜头从正面拍摄跑者",
+        "reason": "跑者的脸和上衣前襟的拉链持续可见。",
+        "status": "pending"
+      },
+      {
+        "id": "FB_1_2",
+        "shot_id": "S1",
+        "track": "audio",
+        "category": "音轨核验",
+        "old_text": "可听见脚踩落叶的沙沙声。",
+        "new_text": "源视频无音轨。",
+        "reason": "文件中只有视频流。画面中的落叶不能作为脚步声的依据。",
+        "status": "pending"
+      }
+    ]
+  },
+  {
+    "task_id": "CAP_DEMO_002",
+    "title": "02｜雪山上的闪光与烟尘",
+    "batch": "素材复核示例",
+    "duration": 10.625,
+    "entities": [
+      {
+        "id": "环境",
+        "desc": "积雪覆盖的山脊与裸露的岩面",
+        "shots": "片段 1–2",
+        "note": "左侧尖峰与中央山脊可用来定位闪光。"
+      },
+      {
+        "id": "主体1",
+        "desc": "亮点与随后扬起的灰色烟尘",
+        "shots": "片段 2",
+        "note": "亮点从右上方向左下方移动，烟尘在近处山坡上扩开。"
+      }
+    ],
+    "shots": [
+      {
+        "id": "S1",
+        "label": "片段 1",
+        "start": 0,
+        "end": 2,
+        "visual_raw": "画面俯瞰连绵的雪山。左侧尖峰露出深色岩石，山脊向画面中央延伸。白色积雪与背光坡面上的橙红色阴影相间。",
+        "visual_cur": "画面俯瞰连绵的雪山。左侧尖峰露出深色岩石，山脊向画面中央延伸。白色积雪与背光坡面上的蓝灰色阴影相间。",
+        "audio_raw": "源视频无音轨。",
+        "audio_cur": "源视频无音轨。"
+      },
+      {
+        "id": "S2",
+        "label": "片段 2",
+        "start": 2,
+        "end": 10.625,
+        "visual_raw": "一个亮点从画面左下方向右上方划过，身后拖着细长的亮线。近处山坡短暂闪亮，随后灰色烟尘向外扩散，遮住部分岩面。",
+        "visual_cur": "一个亮点从画面右上方向左下方划过，身后拖着细长的亮线。近处山坡短暂闪亮，随后灰色烟尘向外扩散，遮住部分岩面。",
+        "audio_raw": "闪光后传来一声巨响。",
+        "audio_cur": "源视频无音轨。"
+      }
+    ],
+    "feedbacks": [
+      {
+        "id": "FB_2_1",
+        "shot_id": "S1",
+        "track": "visual",
+        "category": "明暗与色调",
+        "old_text": "背光坡面上的橙红色阴影",
+        "new_text": "背光坡面上的蓝灰色阴影",
+        "reason": "对照亮部的白雪，背光坡面呈蓝灰色。",
+        "status": "pending"
+      },
+      {
+        "id": "FB_2_2",
+        "shot_id": "S2",
+        "track": "visual",
+        "category": "运动方向",
+        "old_text": "从画面左下方向右上方划过",
+        "new_text": "从画面右上方向左下方划过",
+        "reason": "对照亮点最先出现的位置与近处山坡的闪光位置，可以确认移动方向。",
+        "status": "pending"
+      },
+      {
+        "id": "FB_2_3",
+        "shot_id": "S2",
+        "track": "audio",
+        "category": "音轨核验",
+        "old_text": "闪光后传来一声巨响。",
+        "new_text": "源视频无音轨。",
+        "reason": "画面可见闪光和烟尘，源文件没有可供核对的声音。",
+        "status": "pending"
+      }
+    ]
+  },
+  {
+    "task_id": "CAP_DEMO_003",
+    "title": "03｜逆光下的公园道路跑步",
+    "batch": "素材复核示例",
+    "duration": 8.76,
+    "entities": [
+      {
+        "id": "主体1",
+        "desc": "穿深色运动服和亮粉色跑鞋的跑者",
+        "shots": "片段 1",
+        "note": "面朝镜头，沿道路中央的白线跑动。"
+      },
+      {
+        "id": "环境",
+        "desc": "道路白线、路灯与两侧灌木",
+        "shots": "片段 1",
+        "note": "白线从画面下缘通向人物脚下，长影落向画面右侧。"
+      }
+    ],
+    "shots": [
+      {
+        "id": "S1",
+        "label": "片段 1",
+        "start": 0,
+        "end": 8.76,
+        "visual_raw": "全景中，跑者背对镜头沿路中央的白线跑去，双臂交替摆动，亮粉色跑鞋在深色路面上格外醒目。金色光线从画面左侧照入，长影斜落在左侧路面。",
+        "visual_cur": "全景中，跑者面朝镜头沿路中央的白线跑来，双臂交替摆动，亮粉色跑鞋在深色路面上格外醒目。金色光线从画面左侧照入，长影斜落在右侧路面。",
+        "audio_raw": "源视频无音轨。",
+        "audio_cur": "源视频无音轨。"
+      }
+    ],
+    "feedbacks": [
+      {
+        "id": "FB_3_1",
+        "shot_id": "S1",
+        "track": "visual",
+        "category": "人物朝向",
+        "old_text": "跑者背对镜头沿路中央的白线跑去",
+        "new_text": "跑者面朝镜头沿路中央的白线跑来",
+        "reason": "人物正面可见，两脚沿白线交替向镜头方向迈步。",
+        "status": "pending"
+      },
+      {
+        "id": "FB_3_2",
+        "shot_id": "S1",
+        "track": "visual",
+        "category": "光影方位",
+        "old_text": "长影斜落在左侧路面",
+        "new_text": "长影斜落在右侧路面",
+        "reason": "从跑者脚下沿影子看，长影向画面右侧延伸。",
+        "status": "pending"
+      }
+    ]
+  }
+];
+
+let tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+let curTaskIdx = 0;
+let curShotId = tasks[0].shots[0].id;
+let captionView = 'dual';
+let fbFilter = 'all';
+let focusedFbId = null;
+let isPlaying = false;
+let simTimer = null;
+let simTime = 0;
+let playRate = 1.0;
+let hasRealMp4 = false;
+const demoSources = {
+  "CAP_DEMO_001": "forest-run.mp4",
+  "CAP_DEMO_002": "snow-mountain.mp4",
+  "CAP_DEMO_003": "park-run.mp4"
+};
+const builtInVideos = new WeakMap(tasks.map(task => [task, demoSources[task.task_id]]));
+const videoUrls = new Map();
+const video = document.getElementById('realVideo');
+
+const getTask = () => tasks[curTaskIdx];
+const getShot = sid => getTask().shots.find(s => s.id === sid) || getTask().shots[0];
+
+function switchNav(name) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+}
+
+function initSelect() {
+  const sel = document.getElementById('taskSelect');
+  sel.innerHTML = tasks.map((t, i) => `<option value="${i}">${t.title}</option>`).join('');
+  sel.value = curTaskIdx;
+}
+
+function switchTask(idx) {
+  stopPlay();
+  curTaskIdx = Number(idx);
+  curShotId = getTask().shots[0].id;
+  simTime = getTask().shots[0].start;
+  focusedFbId = null;
+  loadTaskVideo();
+  renderAll();
+}
+
+function stepTask(delta) {
+  const next = (curTaskIdx + delta + tasks.length) % tasks.length;
+  document.getElementById('taskSelect').value = next;
+  switchTask(next);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+}
+
+function setFbFilter(f) {
+  fbFilter = f;
+  document.querySelectorAll('.fpill').forEach(p => p.classList.toggle('active', p.dataset.f === f));
+  renderFeedbacks();
+}
+
+function setCaptionView(mode) {
+  captionView = mode;
+  document.getElementById('btnDual').classList.toggle('active', mode === 'dual');
+  document.getElementById('btnMerged').classList.toggle('active', mode === 'merged');
+  document.getElementById('dualHeader').style.display = mode === 'dual' ? 'grid' : 'none';
+  renderCaptionTable();
+}
+
+function syncLoopText() {
+  document.getElementById('simLoopTag').innerText =
+    document.getElementById('loopChk').checked ? '单段循环：开' : '单段循环：关';
+}
+
+function setPlaySpeed(v) {
+  playRate = Number(v);
+  if (hasRealMp4) document.getElementById('realVideo').playbackRate = playRate;
+}
+
+function selectShot(sid, autoPlay = false) {
+  curShotId = sid;
+  const s = getShot(sid);
+  simTime = s.start;
+  if (hasRealMp4) {
+    const v = document.getElementById('realVideo');
+    v.currentTime = s.start;
+    if (autoPlay) playVideo();
+  } else {
+    updateSimCanvas();
+    if (autoPlay && !isPlaying) togglePlay();
+  }
+  renderShotPills();
+}
+
+function togglePlay() {
+  const btn = document.getElementById('playBtn');
+  if (hasRealMp4) {
+    const v = document.getElementById('realVideo');
+    if (v.paused) playVideo();
+    else { v.pause(); btn.innerText = '▶ 播放片段'; }
+    return;
+  }
+  if (isPlaying) { stopPlay(); return; }
+  isPlaying = true;
+  btn.innerText = '⏸ 暂停播放';
+  const s = getShot(curShotId);
+  if (simTime < s.start || simTime >= s.end) simTime = s.start;
+  simTimer = setInterval(() => {
+    simTime += 0.1 * playRate;
+    const cur = getShot(curShotId);
+    if (simTime >= cur.end) {
+      if (document.getElementById('loopChk').checked) simTime = cur.start;
+      else { simTime = cur.end; stopPlay(); }
+    }
+    updateSimCanvas();
+  }, 100);
+}
+
+function stopPlay() {
+  if (hasRealMp4) video.pause();
+  isPlaying = false;
+  if (simTimer) clearInterval(simTimer);
+  simTimer = null;
+  document.getElementById('playBtn').innerText = '▶ 播放片段';
+}
+
+function updateSimCanvas() {
+  const t = getTask(), s = getShot(curShotId);
+  document.getElementById('simBadge').innerText = `${t.task_id} · ${s.label}`;
+  document.getElementById('simClock').innerText = `${simTime.toFixed(1).padStart(4, '0')}s / ${t.duration.toFixed(1)}s`;
+  document.getElementById('simRange').innerText = `当前分镜：${s.start.toFixed(1)}s - ${s.end.toFixed(1)}s`;
+  document.getElementById('simDesc').innerText = s.visual_cur;
+  const pct = Math.min(100, Math.max(0, ((simTime - s.start) / Math.max(0.1, s.end - s.start)) * 100));
+  document.getElementById('simBar').style.width = pct + '%';
+}
+
+function playVideo() {
+  video.play().catch(error => {
+    if (error.name !== 'AbortError') console.warn('视频播放失败', error);
+  });
+}
+
+function loadTaskVideo(autoPlay = false) {
+  const task = getTask();
+  const url = videoUrls.get(task) || builtInVideos.get(task);
+  hasRealMp4 = Boolean(url);
+  video.style.display = url ? 'block' : 'none';
+  document.getElementById('simCanvas').style.display = url ? 'none' : 'flex';
+  video.onloadedmetadata = null;
+  if (url) {
+    video.onloadedmetadata = () => {
+      video.playbackRate = playRate;
+      video.currentTime = getShot(curShotId).start;
+      if (autoPlay) playVideo();
+    };
+    video.src = url;
+  } else {
+    video.removeAttribute('src');
+    video.load();
+  }
+}
+
+video.onplay = () => document.getElementById('playBtn').innerText = '⏸ 暂停播放';
+video.onpause = () => document.getElementById('playBtn').innerText = '▶ 播放片段';
+video.ontimeupdate = () => {
+  if (!hasRealMp4 || video.seeking || video.paused) return;
+  const shot = getShot(curShotId);
+  if (document.getElementById('loopChk').checked) {
+    if (video.currentTime >= shot.end || video.currentTime < shot.start) video.currentTime = shot.start;
+  } else {
+    const current = getTask().shots.find(s => video.currentTime >= s.start && video.currentTime < s.end);
+    if (current && current.id !== curShotId) {
+      curShotId = current.id;
+      renderShotPills();
+    }
+  }
+};
+video.onended = () => {
+  if (hasRealMp4 && document.getElementById('loopChk').checked) {
+    video.currentTime = getShot(curShotId).start;
+    playVideo();
+  }
+};
+
+function loadLocalMp4(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  stopPlay();
+  const task = getTask();
+  if (videoUrls.has(task)) URL.revokeObjectURL(videoUrls.get(task));
+  videoUrls.set(task, URL.createObjectURL(file));
+  loadTaskVideo(true);
+  ev.target.value = '';
+}
+
+function renderShotPills() {
+  const t = getTask();
+  document.getElementById('shotPillBar').innerHTML = t.shots.map(s => {
+    const hasPending = t.feedbacks.some(f => f.shot_id === s.id && f.status === 'pending');
+    const cls = ['shot-pill', s.id === curShotId ? 'active' : '', hasPending ? 'has-warn' : ''].join(' ');
+    return `<button class="${cls}" onclick="selectShot('${s.id}', false)">${s.label} · ${s.start.toFixed(1)}-${s.end.toFixed(1)}s</button>`;
+  }).join('');
+}
+
+function renderFeedbacks() {
+  const t = getTask();
+  const list = t.feedbacks.filter(f => fbFilter === 'all' || f.status === fbFilter);
+  const pending = t.feedbacks.filter(f => f.status === 'pending').length;
+  document.getElementById('tabPendingTag').innerText = pending;
+  document.getElementById('sidePendingCount').innerText = pending;
+  document.getElementById('fbCountText').innerText = `共 ${list.length} 条`;
+
+  const statusTag = document.getElementById('headerStatusTag');
+  if (pending === 0) {
+    statusTag.className = 'tag tag-green';
+    statusTag.innerText = '人工终审已完成';
+  } else {
+    statusTag.className = 'tag tag-orange';
+    statusTag.innerText = `机检已完成 · 待人工确认 (${pending})`;
+  }
+
+  document.getElementById('fbList').innerHTML = list.map((f, i) => {
+    const shot = getShot(f.shot_id);
+    const stBadge = f.status === 'pending'
+      ? '<span class="tag tag-orange">待确认</span>'
+      : f.status === 'confirmed'
+        ? '<span class="tag tag-green">已采纳</span>'
+        : '<span class="tag tag-gray">已恢复原稿</span>';
+    return `
+      <div class="fb-item ${f.status} ${focusedFbId === f.id ? 'focused' : ''}" id="fb-card-${f.id}">
+        <div class="fb-top">
+          <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+            <strong style="color:var(--text-3);">#${i + 1}</strong>
+            <span class="tag tag-blue">${shot.label}</span>
+            <span class="tag tag-gray">${f.track === 'visual' ? '画面描述' : '音频描述'}</span>
+            <span class="tag tag-orange">${f.category}</span>
+          </div>
+          ${stBadge}
+        </div>
+        <div class="fb-diff">
+          <div><span style="color:var(--text-3);">原文：</span><span class="del-txt">${f.old_text}</span></div>
+          <div style="margin-top:3px;"><span style="color:var(--text-3);">机改：</span><span class="ins-txt">${f.new_text || '（建议删除）'}</span></div>
+        </div>
+        <div class="fb-note">规则依据：${f.reason}</div>
+        <div class="fb-ops">
+          <div>
+            <button class="btn-ghost btn-xs" onclick="locateShotRow('${f.shot_id}')">🎯 定位正文</button>
+            <button class="btn-ghost btn-xs" onclick="selectShot('${f.shot_id}', true)">▶ 定位视频</button>
+          </div>
+          <div style="display:flex;gap:5px;">
+            ${f.status !== 'confirmed' ? `<button class="btn-primary btn-xs" onclick="decideFeedback('${f.id}','confirmed')">✓ 确认采纳</button>` : ''}
+            ${f.status !== 'rejected' ? `<button class="btn-xs" onclick="decideFeedback('${f.id}','rejected')">↺ 恢复原稿</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('') || '<div style="text-align:center;color:var(--text-3);padding:26px;">当前筛选条件下无修改项</div>';
+}
+
+function renderTabsOther() {
+  const t = getTask();
+  document.getElementById('segTbody').innerHTML = t.shots.map(s => `
+    <tr>
+      <td><strong>${s.label}</strong></td>
+      <td>${s.start.toFixed(1)}</td>
+      <td>${s.end.toFixed(1)}</td>
+      <td>${(s.end - s.start).toFixed(1)}s</td>
+      <td><button class="btn-ghost btn-xs" onclick="selectShot('${s.id}', true)">定位循环</button></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('entTbody').innerHTML = t.entities.map(e => `
+    <tr>
+      <td><span class="tag tag-blue">${e.id}</span></td>
+      <td>${e.desc}</td>
+      <td>${e.shots}</td>
+      <td style="color:var(--text-2);">${e.note}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('rawDraftBox').innerText = t.shots.map(s =>
+    `[${s.label} ${s.start.toFixed(1)}s - ${s.end.toFixed(1)}s]\n画面描述：${s.visual_raw}\n音频描述：${s.audio_raw}`
+  ).join('\n\n');
+}
+
+function formatTrackHtml(shot, track) {
+  const showDiff = document.getElementById('showDiffChk').checked;
+  let txt = track === 'visual' ? shot.visual_cur : shot.audio_cur;
+  if (!showDiff) return txt;
+
+  const fbs = getTask().feedbacks.filter(f => f.shot_id === shot.id && f.track === track);
+  fbs.forEach(f => {
+    if (f.status === 'pending') {
+      if (f.new_text && txt.includes(f.new_text)) {
+        const diffHtml = `<span class="inline-diff-wrap" onclick="focusFeedback('${f.id}')" title="点击定位右侧机检反馈"><span class="del-txt">${f.old_text}</span> → <span class="ins-txt">${f.new_text}</span></span>`;
+        txt = txt.replace(f.new_text, diffHtml);
+      } else if (!f.new_text) {
+        txt += ` <span class="inline-diff-wrap" onclick="focusFeedback('${f.id}')" title="机检已删此项，点击确认"><span class="del-txt">${f.old_text}</span>（机检已删）</span>`;
+      }
+    } else if (f.status === 'confirmed' && f.new_text && txt.includes(f.new_text)) {
+      txt = txt.replace(f.new_text, `<span class="inline-accepted" title="人工已确认采纳">${f.new_text}</span>`);
+    }
+  });
+  return txt;
+}
+
+function renderCaptionTable() {
+  const t = getTask();
+  const onlyMod = document.getElementById('onlyModChk').checked;
+  const shots = onlyMod ? t.shots.filter(s => t.feedbacks.some(f => f.shot_id === s.id)) : t.shots;
+  const done = t.feedbacks.filter(f => f.status !== 'pending').length;
+  document.getElementById('reviewProgressTxt').innerText = `人工复核进度：${done} / ${t.feedbacks.length} 条已确认`;
+
+  document.getElementById('captionBody').innerHTML = shots.map(s => {
+    const pCnt = t.feedbacks.filter(f => f.shot_id === s.id && f.status === 'pending').length;
+    const badge = pCnt > 0 ? `<span class="tag tag-orange">${pCnt} 项待确认</span>` : `<span class="tag tag-green">已复核</span>`;
+
+    if (captionView === 'dual') {
+      return `
+        <div class="shot-row" id="row-${s.id}">
+          <div class="shot-col shot-meta-col">
+            <strong>${s.label}</strong>
+            <span class="tc-text">${s.start.toFixed(1)}s - ${s.end.toFixed(1)}s</span>
+            ${badge}
+            <div style="display:flex;gap:4px;margin-top:4px;">
+              <button class="btn-xs" onclick="selectShot('${s.id}', true)">▶</button>
+              <button class="btn-xs" onclick="toggleEdit('${s.id}')">编辑</button>
+            </div>
+          </div>
+          <div class="shot-col">
+            <div class="cap-text">${formatTrackHtml(s, 'visual')}</div>
+            <textarea class="edit-box" id="ev-${s.id}" onchange="saveEdit('${s.id}')">${s.visual_cur}</textarea>
+          </div>
+          <div class="shot-col">
+            <div class="cap-text">${formatTrackHtml(s, 'audio')}</div>
+            <textarea class="edit-box" id="ea-${s.id}" onchange="saveEdit('${s.id}')">${s.audio_cur}</textarea>
+          </div>
+        </div>
+      `;
+    } else {
+      return `
+        <div class="shot-row merged-row" id="row-${s.id}">
+          <div class="shot-col shot-meta-col">
+            <strong>${s.label}</strong>
+            <span class="tc-text">${s.start.toFixed(1)}s - ${s.end.toFixed(1)}s</span>
+            ${badge}
+            <button class="btn-xs" style="margin-top:4px;" onclick="selectShot('${s.id}', true)">▶ 播放</button>
+          </div>
+          <div class="shot-col">
+            <div class="cap-text">
+              <div><span class="tag tag-blue">画面</span> ${formatTrackHtml(s, 'visual')}</div>
+              <div style="margin-top:6px;"><span class="tag tag-gray">音频</span> ${formatTrackHtml(s, 'audio')}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }).join('');
+}
+
+function focusFeedback(fbId) {
+  focusedFbId = fbId;
+  switchTab('feedback');
+  setFbFilter('all');
+  const el = document.getElementById('fb-card-' + fbId);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function locateShotRow(sid) {
+  const row = document.getElementById('row-' + sid);
+  if (!row) return;
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  row.classList.remove('flash');
+  void row.offsetWidth;
+  row.classList.add('flash');
+  setTimeout(() => row.classList.remove('flash'), 1500);
+}
+
+function decideFeedback(fbId, status) {
+  const t = getTask();
+  const f = t.feedbacks.find(x => x.id === fbId);
+  if (!f) return;
+  const s = getShot(f.shot_id);
+  const key = f.track === 'visual' ? 'visual_cur' : 'audio_cur';
+  const rawKey = f.track === 'visual' ? 'visual_raw' : 'audio_raw';
+
+  if (status === 'rejected') {
+    if (f.new_text && s[key].includes(f.new_text)) s[key] = s[key].replace(f.new_text, f.old_text);
+    else if (!f.new_text) s[key] = s[rawKey];
+  } else if (status === 'confirmed') {
+    if (f.old_text && s[key].includes(f.old_text)) s[key] = s[key].replace(f.old_text, f.new_text);
+  }
+  f.status = status;
+  renderAll();
+  locateShotRow(f.shot_id);
+}
+
+function acceptAllPending() {
+  getTask().feedbacks.forEach(f => { if (f.status === 'pending') f.status = 'confirmed'; });
+  renderAll();
+}
+
+function toggleEdit(sid) {
+  const row = document.getElementById('row-' + sid);
+  if (!row) return;
+  const editing = row.classList.toggle('editing');
+  if (!editing) saveEdit(sid);
+}
+
+function saveEdit(sid) {
+  const s = getShot(sid);
+  const v = document.getElementById('ev-' + sid);
+  const a = document.getElementById('ea-' + sid);
+  if (v) s.visual_cur = v.value;
+  if (a) s.audio_cur = a.value;
+  renderCaptionTable();
+  updateSimCanvas();
+}
+
+function copyRawDraft() {
+  navigator.clipboard.writeText(document.getElementById('rawDraftBox').innerText);
+  alert('已复制质检前原稿到剪贴板');
+}
+
+function importBatchJson(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const arr = Array.isArray(data) ? data : [data];
+      if (!arr[0] || !arr[0].shots) throw new Error('JSON 需包含 shots 与 feedbacks 字段');
+      stopPlay();
+      videoUrls.forEach(url => URL.revokeObjectURL(url));
+      videoUrls.clear();
+      tasks = arr;
+      curTaskIdx = 0;
+      curShotId = tasks[0].shots[0].id;
+      initSelect();
+      switchTask(0);
+      alert(`已成功导入 ${tasks.length} 条算法机检跑批任务`);
+    } catch (err) {
+      alert('导入失败：' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportReviewedJson() {
+  const t = getTask();
+  const out = {
+    exported_at: new Date().toISOString(),
+    task_id: t.task_id,
+    batch: t.batch,
+    final_captions: t.shots.map(s => ({
+      shot_id: s.id, range: `${s.start}-${s.end}s`,
+      visual: s.visual_cur, audio: s.audio_cur
+    })),
+    qa_audit: t.feedbacks.map(f => ({ id: f.id, category: f.category, decision: f.status }))
+  };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+  a.download = `${t.task_id}_final.json`;
+  a.click();
+}
+
+function renderAll() {
+  const t = getTask();
+  document.getElementById('feedbackNotice').innerText = builtInVideos.has(t)
+    ? '演示用复核建议，可定位视频核对'
+    : '导入正文已包含机检修改，等待人工确认';
+  document.getElementById('headerTaskId').innerText = t.task_id;
+  document.getElementById('batchMetaText').innerText = t.batch;
+  document.getElementById('videoDurationTag').innerText = `${t.duration.toFixed(1)}s · ${t.shots.length} 个复核片段`;
+  renderShotPills();
+  renderTabsOther();
+  renderFeedbacks();
+  renderCaptionTable();
+  updateSimCanvas();
+}
+
+initSelect();
+switchTask(0);
+</script>
+</body>
+</html>
