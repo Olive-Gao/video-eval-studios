@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>视频 Caption 提效与 AI 辅助质检工作台（精简提效版）</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --green: #059669;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.55; }
+
+    /* Header */
+    .topbar { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid var(--border); padding: 10px 22px; display: flex; justify-content: space-between; align-items: center; gap: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #059669); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+    .brand h1 { font-size: 14.5px; font-weight: 600; color: #111827; }
+    .brand .sub { font-size: 11.5px; color: var(--muted); }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: #374151; cursor: pointer; font-size: 12px; font-weight: 500; transition: 0.15s; }
+    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-success:hover { background: #047857; }
+    .btn-sm { padding: 3px 8px; font-size: 11.5px; }
+
+    /* Collapsible Stepper */
+    .stepper-wrap { background: #fff; border-bottom: 1px solid var(--border); padding: 10px 22px; }
+    .stepper-wrap.collapsed { display: none; }
+    .stepper { max-width: 1460px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .step-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; }
+    .step-num { width: 20px; height: 20px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step-title { font-weight: 600; font-size: 12px; color: #0f172a; }
+    .step-desc { font-size: 11px; color: var(--muted); }
+
+    /* Main Layout */
+    .container { max-width: 1460px; margin: 0 auto; padding: 14px 22px 36px; }
+    .top-strip { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+    .case-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .case-tab { padding: 7px 12px; background: #fff; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.15s; }
+    .case-tab:hover { border-color: #93c5fd; }
+    .case-tab.active { border-color: var(--blue); background: var(--blue-bg); box-shadow: 0 1px 4px rgba(37,99,235,0.12); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+    .status-dot.done { background: #10b981; }
+    .shortcut-hint { font-size: 11.5px; color: #64748b; background: #fff; border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; }
+    kbd { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 3px; padding: 1px 5px; font-family: monospace; font-size: 11px; color: #334155; }
+
+    .grid-3 { display: grid; grid-template-columns: 360px 1fr 380px; gap: 14px; align-items: start; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 15px; }
+    .panel-title { font-size: 13.5px; font-weight: 600; color: #0f172a; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+
+    video { width: 100%; height: 205px; background: #0f172a; border-radius: 8px; margin-bottom: 12px; display: block; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tag-pill { padding: 3px 9px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 99px; font-size: 11.5px; color: #334155; font-weight: 500; }
+    .box-area { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; white-space: pre-wrap; color: #334155; }
+
+    /* Clean Phrase Highlight Box (NO fragmented char diff!) */
+    .draft-highlight-box { background: #fafbfd; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; font-size: 14px; line-height: 1.95; color: #1f2937; margin-bottom: 16px; }
+    .hl-err { background: #fee2e2; color: #991b1b; border-bottom: 2px solid #ef4444; padding: 1px 4px; border-radius: 4px; cursor: pointer; transition: 0.15s; }
+    .hl-err:hover, .hl-err.active { background: #fecaca; box-shadow: 0 0 0 2px rgba(239,68,68,0.35); }
+    .hl-err .hl-tag { font-size: 10.5px; font-weight: 700; color: #dc2626; margin-left: 3px; vertical-align: super; }
+
+    textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px; font-size: 13.5px; line-height: 1.75; font-family: inherit; resize: vertical; color: #0f172a; }
+    textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+    /* Right Panel: Interactive Issue Cards */
+    .issue-card { border: 1px solid #fecaca; background: #fffafa; border-radius: 8px; padding: 11px 12px; margin-bottom: 10px; cursor: pointer; transition: 0.15s; }
+    .issue-card.medium { border-color: #fde68a; background: #fffdf5; }
+    .issue-card:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .issue-card.active { border-color: #dc2626; box-shadow: 0 0 0 2px rgba(220,38,38,0.2); }
+    .issue-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .issue-quote { font-size: 12px; background: var(--red-bg); color: #991b1b; padding: 4px 8px; border-radius: 4px; margin: 5px 0; }
+    .issue-fix { font-size: 12px; background: var(--green-bg); color: #065f46; padding: 4px 8px; border-radius: 4px; margin: 5px 0; }
+    .issue-reason { font-size: 11.5px; color: #4b5563; line-height: 1.5; margin-bottom: 6px; }
+    .issue-foot { display: flex; justify-content: flex-end; }
+
+    /* Modal */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 999; justify-content: center; align-items: center; padding: 20px; }
+    .modal-box { background: #fff; width: 100%; max-width: 820px; max-height: 85vh; overflow-y: auto; border-radius: 12px; padding: 20px 24px; }
+    .kb-row { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+
+    @media (max-width: 1180px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">QA</div>
+    <div>
+      <h1>视频 Caption 提效 & AI 辅助质检工作台</h1>
+      <div class="sub">整句错漏标红定位 + 终稿单框编辑 + 单条/一键采纳（实战提效版）</div>
+    </div>
+  </div>
+  <div class="actions">
+    <input type="file" id="importJsonInput" accept=".json" style="display:none" />
+    <button class="btn" id="toggleStepBtn" onclick="toggleStepper()">📐 展开流程说明</button>
+    <button class="btn" onclick="openKbModal()">📚 Badcase 知识库 (6条)</button>
+    <button class="btn" onclick="document.getElementById('importJsonInput').click()">📂 导入结果 JSON</button>
+    <button class="btn btn-success" onclick="exportFinalJson()">💾 导出验收终稿</button>
+  </div>
+</div>
+
+<div class="stepper-wrap collapsed" id="stepperWrap">
+  <div class="stepper">
+    <div class="step-item"><div class="step-num">1</div><div><div class="step-title">标签挂载 + 人工粗标</div><div class="step-desc">锁死术语口径与核心时间轴骨架</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div><div class="step-title">AI 顺骨架扩写初稿</div><div class="step-desc">补全运镜/光影/主体细节（或接入外包初稿）</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div><div class="step-title">挂载 Badcase 库初检</div><div class="step-desc">检索错题上下文，定位违规句与建议新稿</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div><div class="step-title">人工对照标红终审</div><div class="step-desc">点击标红联动核对，单条或一键采纳通过</div></div></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="top-strip">
+    <div class="case-tabs" id="caseTabs"></div>
+    <div class="shortcut-hint">快捷键：<kbd>Space</kbd> 播放/暂停视频 ｜ <kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> 确认通过并下一条</div>
+  </div>
+
+  <div class="grid-3">
+    <!-- Left Column: Video + Tags + Rough Skeleton -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>🎬 原视频与约束基准</span>
+        <span id="clipDuration" class="badge badge-blue"></span>
+      </div>
+      <video id="clipVideo" controls playsinline></video>
+
+      <div style="font-size:12px; font-weight:600; color:#475569; margin-bottom:6px;">🏷️ 已挂载结构化标签（术语口径基准）</div>
+      <div class="tag-list" id="tagList"></div>
+
+      <div style="font-size:12px; font-weight:600; color:#475569; margin-bottom:6px;">✍️ 人工粗标核心骨架（防漏检基准）</div>
+      <div class="box-area" id="roughSkeleton"></div>
+    </div>
+
+    <!-- Middle Column: Clean 2-Box Layout (Highlighted Draft + Final Editor) -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>🔍 待检原稿（AI 已标红疑似问题句，点击可与右侧联动）</span>
+        <span id="reviewStatusBadge" class="badge badge-amber">待复核</span>
+      </div>
+
+      <div id="draftHighlightBox" class="draft-highlight-box"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-weight:600; font-size:13.5px; color:#0f172a;">📝 质检终稿（默认预填 AI 建议稿，可直接微调）</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" onclick="applyDraftToFinal()">重置为原稿</button>
+          <button class="btn btn-primary btn-sm" onclick="applyAiToFinal()">⚡ 一键全采纳 AI 建议</button>
+        </div>
+      </div>
+      <textarea id="finalCaptionInput" rows="7" oninput="saveFinalDraft()"></textarea>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+        <span style="font-size:12px; color:#64748b;">提示：若仅采纳部分建议，可先点「重置为原稿」，再在右侧逐条点击「采纳此条」</span>
+        <button class="btn btn-success" onclick="markApproved()">✅ 确认验收通过并下一条</button>
+      </div>
+    </div>
+
+    <!-- Right Column: AI Badcase Alerts with Single-Apply -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>🚨 AI 初检 Badcase 预警</span>
+        <span id="issueCountBadge" class="badge badge-red"></span>
+      </div>
+      <div style="font-size:11.5px; color:#64748b; margin-bottom:10px;">
+        点击卡片高亮定位左侧原句；支持单条精准替换或整篇采纳。
+      </div>
+      <div id="issuesList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Badcase KB Modal -->
+<div id="kbModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h2 style="font-size:16px;">📚 挂载的影视美学 & Caption Badcase 错题库（Context）</h2>
+      <button class="btn" onclick="document.getElementById('kbModal').style.display='none'">关闭 ✕</button>
+    </div>
+    <div id="kbModalBody"></div>
+  </div>
+</div>
+
+<script>
+const BADCASE_KB = [{"id": "BC_01", "error_type": "运镜混淆", "severity": "高", "rule": "镜头随主体保持等距同步移动应标为“跟拍（Tracking）”，景别明显变大、机位向主体靠近才标为“推镜头（Push-in）”；机位原地不动仅靠植物生长或延时呈现变化，必须标为“固定机位延时”，不可误标为推镜头。", "bad_example": "镜头缓缓推进，跟随主角穿过树林", "good_example": "中景侧面跟拍，镜头随主角同速移动穿过树林"}, {"id": "BC_02", "error_type": "遗漏切镜", "severity": "高", "rule": "10–15 秒切片内只要出现硬切转场或明显景别切换，必须按时间顺序分段描述，明确交待切点前后的景别变化（如“全景切至特写”）。", "bad_example": "主角在草地上走动并抬头看天上的蝴蝶", "good_example": "前半段全景呈现主角在草地缓步前行，随后硬切至中近景，主角停步抬头望向飞过的蝴蝶"}, {"id": "BC_03", "error_type": "主观臆断", "severity": "中", "rule": "禁止使用“仿佛在思考人生”“心情非常愉悦”“充满希望”等无法从画面直接观测的心理猜测词，必须转化为客观表情、体态或光影细节。", "bad_example": "主角开心地笑着，仿佛对未来充满期待", "good_example": "主角嘴角上扬、双肩放松，目光持续望向画面右上方"}, {"id": "BC_04", "error_type": "光影色彩笼统", "severity": "中", "rule": "不可仅用“光线很好”“色彩鲜艳”概括，需明确光源方向（顺光/逆光/侧光）、色温倾向（暖黄/冷蓝）及主体与背景的明暗对比。", "bad_example": "画面光线很好，色彩非常鲜艳漂亮", "good_example": "暖色调侧逆光勾勒主体轮廓，背景呈深色暗调，形成高明暗反差"}, {"id": "BC_05", "error_type": "漏写主体与关键动作", "severity": "高", "rule": "人工粗标骨架中明确指出的核心主体、关键道具及交互动作必须完整覆盖，不得在 AI 扩写时被忽略或弱化。", "bad_example": "画面展示了一片自然风景，随后人物离开", "good_example": "画面中穿深色外套的人物背起双肩包，转身沿山路向画面深处走去"}, {"id": "BC_06", "error_type": "术语与标签冲突", "severity": "高", "rule": "文字 Caption 中出现的运镜、景别、色调描述必须与已挂载的结构化标签严格一致，禁止标签标“冷色调”而正文写“温暖阳光”。", "bad_example": "（标签：特写、固定机位）正文：航拍全景缓缓拉远展示花朵", "good_example": "（标签：特写、固定机位）正文：固定机位微距特写，完整记录花瓣由闭合到绽放的过程"}];
+let cases = [{"clip_id": "CAP_2026_001", "title": "微距延时：紫色花朵绽放（5s 切片）", "duration": "5.0s", "video_url": "media/flower.mp4", "tags": ["微距特写", "固定机位", "延时摄影", "暗调背景", "自然光"], "rough_skeleton": "0-2s：画面中央紫色花苞处于半闭合状态，背景深绿虚化。\n2-5s：延时加速下花瓣向外舒展绽放，露出黄色花蕊，顶部柔和自然光照亮花瓣纹理。", "draft_caption": "镜头缓缓推进拍摄一朵紫色的花，画面光线很好，色彩非常鲜艳漂亮。随着时间推移，花朵仿佛充满了生机与希望，慢慢张开花瓣露出花蕊，整体感觉十分治愈。", "revised_caption": "固定机位微距特写延时拍摄，画面中央一朵紫色花苞在深绿虚化的暗调背景中由半闭合状态逐渐向外舒展绽放，完整露出中央黄色花蕊。顶部柔和自然光打在花瓣边缘，清晰呈现表面纹理与明暗层次。", "issues": [{"kb_id": "BC_01", "error_type": "运镜混淆", "severity": "高", "original_text": "镜头缓缓推进拍摄一朵紫色的花", "replacement": "固定机位微距特写延时拍摄，画面中央一朵紫色花苞", "reason": "命中规则 BC_01/BC_06：机位全程未发生空间位移，花朵变大源于花瓣舒展的延时效果，且已挂载“固定机位”标签，不可误标为“镜头缓缓推进”。"}, {"kb_id": "BC_04", "error_type": "光影色彩笼统", "severity": "中", "original_text": "画面光线很好，色彩非常鲜艳漂亮", "replacement": "在深绿虚化的暗调背景中，顶部柔和自然光打在花瓣边缘，清晰呈现表面纹理与明暗层次", "reason": "命中规则 BC_04：“光线很好、色彩鲜艳”缺乏可训练的视觉信息，需明确主光源方向（顶光/自然光）及主体与暗调背景的反差。"}, {"kb_id": "BC_03", "error_type": "主观臆断", "severity": "中", "original_text": "花朵仿佛充满了生机与希望", "replacement": "花苞由半闭合状态逐渐向外舒展绽放", "reason": "命中规则 BC_03：删除“充满生机与希望”等主观情绪词，改为客观描述花瓣舒展的物理变化。"}, {"kb_id": "BC_03", "error_type": "主观臆断", "severity": "中", "original_text": "整体感觉十分治愈", "replacement": "完整露出中央黄色花蕊", "reason": "命中规则 BC_03：删除“十分治愈”等主观观感评价，聚焦画面可观测主体细节。"}], "status": "待复核", "final_caption": ""}, {"clip_id": "CAP_2026_002", "title": "动画场景：草地主角与蝴蝶互动（10s 切片）", "duration": "10.0s", "video_url": "media/mov_bbb.mp4", "tags": ["中全景", "切镜", "缓摇镜头", "暖色调", "3D动画", "角色互动"], "rough_skeleton": "0-4s：暖色调清晨草地全景，一只白色大兔子从树洞走出，镜头小幅跟随。\n4-7s：硬切至中近景，彩色蝴蝶飞过兔子鼻尖，兔子抬头张望。\n7-10s：画面切回草地远景，光线通透，主体动作自然连贯。", "draft_caption": "清晨的草地上光线温暖明亮，镜头向前推进跟随一只白色大兔子在草地上活动，它看起来心情非常愉悦，周围飞舞着一只蝴蝶，整个画面充满童趣。", "revised_caption": "前半段暖色调清晨草地全景，侧顺光照亮草地与树洞，白色大兔子缓步走出树洞，镜头小幅跟拍。中段硬切至中近景，一只彩色蝴蝶掠过兔子鼻尖，兔子停步抬头、目光随蝴蝶移动。后半段切回通透草地远景，整体动作衔接连贯。", "issues": [{"kb_id": "BC_01", "error_type": "运镜混淆", "severity": "高", "original_text": "镜头向前推进跟随一只白色大兔子", "replacement": "白色大兔子缓步走出树洞，镜头小幅跟拍", "reason": "命中规则 BC_01：景别未持续放大，镜头仅随主体移动方向同步平移，应标为“跟拍”而非“推进”。"}, {"kb_id": "BC_02", "error_type": "遗漏切镜", "severity": "高", "original_text": "在草地上活动", "replacement": "前半段全景呈现走出树洞，中段硬切至中近景", "reason": "命中规则 BC_02/BC_05：视频包含明显的“全景→中近景→远景”切镜，原稿合并成一句话漏写了切点与景别变化。"}, {"kb_id": "BC_03", "error_type": "主观臆断", "severity": "中", "original_text": "它看起来心情非常愉悦", "replacement": "兔子停步抬头、目光随蝴蝶移动", "reason": "命中规则 BC_03：去除“心情非常愉悦”等主观心理猜测，替换为可观测的头部与视线动作。"}, {"kb_id": "BC_03", "error_type": "主观臆断", "severity": "中", "original_text": "整个画面充满童趣", "replacement": "后半段切回通透草地远景，整体动作衔接连贯", "reason": "命中规则 BC_03：删除“充满童趣”等抽象评价词，补全结尾远景切镜。"}], "status": "待复核", "final_caption": ""}, {"clip_id": "CAP_2026_003", "title": "实拍多镜头：户外探险与冷暖反差（15s 切片）", "duration": "15.0s", "video_url": "media/ForBiggerEscapes.mp4", "tags": ["多镜头快切", "航拍/广角", "跟拍", "冷暖对比", "实拍电影感"], "rough_skeleton": "0-5s：高饱和度实拍广角开场，展示自然山地与人物出发动作。\n5-10s：多组中近景快切，呈现人物行进、装备特写与环境动态跟拍。\n10-15s：广角拉升呈现开阔远景，天空冷蓝与地面暖黄光线形成冷暖色调对比。", "draft_caption": "视频拍了一些人在户外旅游的场景，画面很震撼也很刺激。镜头不断切换，展示了很多风景和人物动作，最后镜头拍到了广阔的天空。", "revised_caption": "实拍电影感多镜头快切切片。0-5秒广角镜头开场，呈现开阔山地环境与人物整装出发动作；5-10秒连续硬切多组中近景与动态跟拍，交代人物行进姿态及局部装备细节；10-15秒切至广角大远景，画面上方冷蓝色天空与下方暖黄色地面光线形成鲜明冷暖对比。", "issues": [{"kb_id": "BC_03", "error_type": "主观臆断", "severity": "中", "original_text": "画面很震撼也很刺激", "replacement": "实拍电影感多镜头快切切片", "reason": "命中规则 BC_03：“震撼、刺激”属于观影感受词，应改为具体的景别、剪辑节奏与构图描述。"}, {"kb_id": "BC_02", "error_type": "遗漏切镜", "severity": "高", "original_text": "镜头不断切换，展示了很多风景和人物动作", "replacement": "0-5秒广角镜头开场呈现山地与出发动作；5-10秒连续硬切多组中近景与动态跟拍，交代人物行进与装备细节", "reason": "命中规则 BC_02：仅笼统写“不断切换”无法用于视频模型时序对齐，需按时间段明确交代广角→中近景快切的节奏结构。"}, {"kb_id": "BC_04", "error_type": "光影色彩笼统", "severity": "中", "original_text": "最后镜头拍到了广阔的天空", "replacement": "10-15秒切至广角大远景，画面上方冷蓝色天空与下方暖黄色地面光线形成鲜明冷暖对比", "reason": "命中规则 BC_04/BC_06：漏掉了已挂载标签中的“冷暖对比”，需补充画面上下区域的色温反差描述。"}], "status": "待复核", "final_caption": ""}];
+let activeIdx = 0;
+let focusedIssueIdx = -1;
+
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toggleStepper() {
+  const el = document.getElementById('stepperWrap');
+  const btn = document.getElementById('toggleStepBtn');
+  const collapsed = el.classList.toggle('collapsed');
+  btn.innerText = collapsed ? '📐 展开流程说明' : '📐 收起流程说明';
+}
+
+// Clean phrase-level highlight instead of noisy char-level diff
+function buildHighlightedDraft(draft, issues) {
+  if (!issues || !issues.length) return escHtml(draft);
+  let html = escHtml(draft);
+  issues.forEach((iss, idx) => {
+    const target = escHtml(iss.original_text);
+    if (!target) return;
+    const activeCls = idx === focusedIssueIdx ? 'active' : '';
+    const span = `<span class="hl-err ${activeCls}" onclick="focusIssue(${idx})" title="点击查看 [${iss.kb_id}] ${iss.error_type}">${target}<span class="hl-tag">[${iss.kb_id}]</span></span>`;
+    html = html.replace(target, span);
+  });
+  return html;
+}
+
+function focusIssue(idx) {
+  focusedIssueIdx = idx;
+  renderDraftAndIssues();
+  const card = document.getElementById(`issue-card-${idx}`);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderTabs() {
+  document.getElementById('caseTabs').innerHTML = cases.map((c, idx) => `
+    <div class="case-tab ${idx === activeIdx ? 'active' : ''}" onclick="selectCase(${idx})">
+      <span class="status-dot ${c.status === '已通过' ? 'done' : ''}"></span>
+      <div>
+        <div style="font-weight:600; font-size:12.5px;">${c.clip_id} · ${c.title}</div>
+        <div style="font-size:11px; color:#64748b;">预警 ${c.issues.length} 处 ｜ ${c.status}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectCase(idx) {
+  activeIdx = idx;
+  focusedIssueIdx = -1;
+  renderAll();
+}
+
+function renderDraftAndIssues() {
+  const c = cases[activeIdx];
+  document.getElementById('draftHighlightBox').innerHTML = buildHighlightedDraft(c.draft_caption, c.issues);
+  document.getElementById('issueCountBadge').innerText = `预警 ${c.issues.length} 处`;
+  document.getElementById('issuesList').innerHTML = c.issues.map((iss, idx) => `
+    <div id="issue-card-${idx}" class="issue-card ${iss.severity === '中' ? 'medium' : ''} ${idx === focusedIssueIdx ? 'active' : ''}" onclick="focusIssue(${idx})">
+      <div class="issue-head">
+        <span style="font-weight:600; color:#111827;">[${iss.kb_id}] ${iss.error_type}</span>
+        <span class="badge ${iss.severity === '高' ? 'badge-red' : 'badge-amber'}">严重度：${iss.severity}</span>
+      </div>
+      <div class="issue-quote"><strong>原句：</strong>${escHtml(iss.original_text)}</div>
+      <div class="issue-fix"><strong>建议：</strong>${escHtml(iss.replacement)}</div>
+      <div class="issue-reason">${escHtml(iss.reason)}</div>
+      <div class="issue-foot">
+        <button class="btn btn-sm" onclick="event.stopPropagation(); applySingleIssue(${idx})">✓ 采纳此条替换</button>
+      </div>
+    </div>
+  `).join('') || '<div style="color:#059669; padding:16px; text-align:center;">✅ 本条未命中任何 Badcase 规则</div>';
+}
+
+function renderAll() {
+  renderTabs();
+  const c = cases[activeIdx];
+  document.getElementById('clipDuration').innerText = c.duration || '10-15s';
+  const vid = document.getElementById('clipVideo');
+  if (vid.getAttribute('data-src') !== c.video_url) {
+    vid.src = c.video_url;
+    vid.setAttribute('data-src', c.video_url);
+  }
+  document.getElementById('tagList').innerHTML = (c.tags || []).map(t => `<span class="tag-pill"># ${t}</span>`).join('');
+  document.getElementById('roughSkeleton').innerText = c.rough_skeleton || '';
+
+  const finalBox = document.getElementById('finalCaptionInput');
+  finalBox.value = c.final_caption || c.revised_caption;
+
+  const stBadge = document.getElementById('reviewStatusBadge');
+  stBadge.innerText = c.status;
+  stBadge.className = 'badge ' + (c.status === '已通过' ? 'badge-green' : 'badge-amber');
+
+  renderDraftAndIssues();
+}
+
+function applySingleIssue(idx) {
+  const c = cases[activeIdx];
+  const iss = c.issues[idx];
+  const box = document.getElementById('finalCaptionInput');
+  if (box.value.includes(iss.original_text)) {
+    box.value = box.value.replace(iss.original_text, iss.replacement);
+    saveFinalDraft();
+  } else {
+    alert('当前终稿中已不包含该原句（可能已采纳 AI 建议稿或已手动修改）。');
+  }
+}
+
+function applyAiToFinal() {
+  const c = cases[activeIdx];
+  c.final_caption = c.revised_caption;
+  document.getElementById('finalCaptionInput').value = c.final_caption;
+}
+
+function applyDraftToFinal() {
+  const c = cases[activeIdx];
+  c.final_caption = c.draft_caption;
+  document.getElementById('finalCaptionInput').value = c.final_caption;
+}
+
+function saveFinalDraft() {
+  cases[activeIdx].final_caption = document.getElementById('finalCaptionInput').value;
+}
+
+function markApproved() {
+  saveFinalDraft();
+  cases[activeIdx].status = '已通过';
+  if (activeIdx < cases.length - 1) {
+    activeIdx++;
+    focusedIssueIdx = -1;
+  }
+  renderAll();
+}
+
+function openKbModal() {
+  document.getElementById('kbModalBody').innerHTML = BADCASE_KB.map(k => `
+    <div class="kb-row">
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+        <strong>${k.id} · 【${k.error_type}】</strong>
+        <span class="badge ${k.severity==='高'?'badge-red':'badge-amber'}">严重度：${k.severity}</span>
+      </div>
+      <div style="font-size:12.5px; color:#334155; margin-bottom:6px;">${k.rule}</div>
+      <div style="font-size:12px; color:#b91c1c;">❌ 错误示例：${k.bad_example}</div>
+      <div style="font-size:12px; color:#047857;">✅ 正确示例：${k.good_example}</div>
+    </div>
+  `).join('');
+  document.getElementById('kbModal').style.display = 'flex';
+}
+
+document.getElementById('importJsonInput').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    cases = JSON.parse(evt.target.result);
+    activeIdx = 0;
+    focusedIssueIdx = -1;
+    renderAll();
+    alert(`已加载 ${cases.length} 条质检任务！`);
+  };
+  reader.readAsText(f);
+});
+
+function exportFinalJson() {
+  saveFinalDraft();
+  const blob = new Blob([JSON.stringify(cases, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'caption_qa_approved.json';
+  a.click();
+}
+
+// Keyboard Shortcuts for High-Efficiency QA
+document.addEventListener('keydown', e => {
+  const tag = document.activeElement?.tagName;
+  if (e.code === 'Space' && tag !== 'TEXTAREA' && tag !== 'INPUT') {
+    e.preventDefault();
+    const vid = document.getElementById('clipVideo');
+    if (vid.paused) vid.play(); else vid.pause();
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    markApproved();
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>

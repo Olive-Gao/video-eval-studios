@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>视频生成 Agent 双盲评测工作台 & 自动化总报告</title>
+  <script src="./vendor/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --brown: #a16207;
+      --brown-bar: #b45309;
+      --tie: #cbd5e1;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.5; }
+
+    /* Top Bar */
+    .topbar { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid var(--border); padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
+    .brand h1 { font-size: 15px; font-weight: 600; color: #111827; }
+    .brand .sub { font-size: 12px; color: var(--muted); }
+    .nav-tabs { display: flex; background: #f1f5f9; padding: 3px; border-radius: 8px; gap: 4px; }
+    .nav-tab { padding: 6px 16px; border: none; background: transparent; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; color: #475569; transition: 0.15s; }
+    .nav-tab.active { background: #fff; color: var(--blue); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: #374151; cursor: pointer; font-size: 12px; font-weight: 500; transition: 0.15s; display: inline-flex; align-items: center; gap: 4px; }
+    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: #10b981; color: #fff; border-color: #10b981; }
+    .btn-success:hover { background: #059669; }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 18px 24px 48px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Cards & Common */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+    .card-title { font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .card-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+
+    /* Report: Progress & KPI Grid */
+    .progress-wrap { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    .progress-track { flex: 1; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--blue); transition: width 0.3s; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+    .kpi-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 22px; font-weight: 700; color: #0f172a; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .conclusion-banner { margin-top: 14px; background: var(--blue-light); border-left: 4px solid var(--blue); padding: 12px 16px; border-radius: 6px; font-size: 13px; color: #1e3a8a; }
+
+    /* Report: Horizontal Stacked GSB Bars (matching Data Studio video) */
+    .gsb-legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); }
+    .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+    .gsb-row { display: grid; grid-template-columns: 160px 1fr 78px; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px dashed #f1f5f9; }
+    .gsb-row.overall { background: #f8fafc; padding: 11px 10px; border-radius: 6px; border-bottom: none; margin-bottom: 8px; font-weight: 600; }
+    .gsb-dim-name { font-size: 13px; color: #1e293b; }
+    .gsb-dim-group { font-size: 11px; color: var(--muted); display: block; }
+    .gsb-bar-track { height: 24px; border-radius: 4px; overflow: hidden; display: flex; background: #e2e8f0; font-size: 11px; font-weight: 600; color: #fff; }
+    .gsb-seg { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; transition: width 0.3s; }
+    .seg-a { background: #2563eb; }
+    .seg-t { background: #cbd5e1; color: #334155; }
+    .seg-b { background: #b45309; }
+    .gsb-delta { text-align: right; font-weight: 700; font-size: 13px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+    th { background: #f8fafc; color: #475569; font-weight: 600; border-bottom: 1px solid var(--border); }
+    tr:hover td { background: #fafbfd; }
+    .cell-pos { background: var(--green-bg) !important; color: var(--green); font-weight: 600; }
+    .cell-neg { background: var(--red-bg) !important; color: var(--red); font-weight: 600; }
+
+    /* Charts Grid */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .chart-box { width: 100%; height: 320px; }
+
+    /* Heatmap Table */
+    .heat-cell { border-radius: 6px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .heat-btn { padding: 3px 8px; font-size: 11px; border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.85); border-radius: 4px; cursor: pointer; color: #374151; }
+    .heat-btn:hover { background: #fff; border-color: var(--blue); color: var(--blue); }
+
+    /* Filter Bar */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; background: #f8fafc; border-radius: 8px; margin-bottom: 14px; border: 1px solid #e2e8f0; }
+    .filter-bar select, .filter-bar input { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; background: #fff; }
+
+    /* Workbench 3-Column Layout (matching Data Studio video 01:20 - 02:06) */
+    .wb-toolbar { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .wb-grid { display: grid; grid-template-columns: 270px 1fr 390px; gap: 14px; align-items: start; }
+    .wb-col { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .wb-left { position: sticky; top: 70px; max-height: calc(100vh - 90px); overflow-y: auto; }
+    .wb-right { position: sticky; top: 70px; max-height: calc(100vh - 90px); overflow-y: auto; }
+    .ref-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 14px; text-align: center; color: #64748b; margin: 12px 0; font-size: 12px; }
+    .script-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; margin-top: 8px; font-size: 12px; white-space: pre-wrap; color: #334155; }
+    .video-stack-item { margin-bottom: 14px; }
+    .video-stack-item:last-child { margin-bottom: 0; }
+    .video-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 600; font-size: 13px; }
+    video { width: 100%; height: 295px; background: #0f172a; border-radius: 8px; display: block; }
+
+    /* Dimension Cards on Right */
+    .dim-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: #fafbfd; }
+    .dim-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 600; font-size: 12.5px; }
+    .gsb-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .gsb-pill { text-align: center; padding: 6px 4px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer; font-size: 12px; transition: 0.15s; user-select: none; }
+    .gsb-pill:hover { border-color: var(--blue); }
+    .gsb-pill.sel-a { background: #2563eb; color: #fff; border-color: #2563eb; font-weight: 600; }
+    .gsb-pill.sel-t { background: #64748b; color: #fff; border-color: #64748b; font-weight: 600; }
+    .gsb-pill.sel-b { background: #b45309; color: #fff; border-color: #b45309; font-weight: 600; }
+
+    .tag-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; margin: 0 5px 6px 0; border: 1px solid #e2e8f0; border-radius: 99px; background: #fff; font-size: 11.5px; cursor: pointer; user-select: none; }
+    .tag-chip.checked { background: #fef2f2; border-color: #f87171; color: #b91c1c; font-weight: 600; }
+
+    @media (max-width: 1180px) {
+      .wb-grid { grid-template-columns: 1fr; }
+      .wb-left, .wb-right { position: static; max-height: none; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-logo">EV</div>
+    <div>
+      <h1>南京文博视频 Agent 评测工作台 & 自动化总报告</h1>
+      <div class="sub">TapNow vs. LibTV ｜ 内置 8 题为模拟评分，视频为播放占位素材</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tabReport" onclick="switchTab('report')">📊 自动化评测总报告</button>
+    <button class="nav-tab" id="tabWorkbench" onclick="switchTab('workbench')">📝 逐题盲评工作台</button>
+  </div>
+
+  <div class="actions">
+    <input type="file" id="taskFileInput" accept=".json" style="display:none" />
+    <input type="file" id="resultFileInput" accept=".json" multiple style="display:none" />
+    <button class="btn" onclick="document.getElementById('taskFileInput').click()">📂 导入任务 JSON</button>
+    <button class="btn" onclick="document.getElementById('resultFileInput').click()">📥 导入/合并结果</button>
+    <button class="btn btn-success" onclick="exportResultsJSON()">💾 导出结果 JSON</button>
+    <button class="btn" onclick="exportResultsCSV()">📄 导出 CSV</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ==================== VIEW 1: 自动化评测总报告 ==================== -->
+  <div id="viewReport" class="view-section active">
+
+    <!-- 1. 顶部进度与8张KPI卡片 -->
+    <div class="card">
+      <div class="card-title">
+        <span>本地盲评结果总览</span>
+        <span id="reportMetaBadge" class="badge badge-blue"></span>
+      </div>
+      <div class="card-desc">评测维度：脚本维度（典籍拆解/指令遵循/叙事节奏）+ 画面/视频维度（分镜衔接/跨镜头一致性/运镜逻辑/动作连贯性），采用纯 GSB + Agent 问题标签。</div>
+      <div class="progress-wrap">
+        <span style="font-size:12px; color:#475569; font-weight:600;">标注完成进度</span>
+        <div class="progress-track"><div id="progressFill" class="progress-fill" style="width:100%"></div></div>
+        <span id="progressRatio" style="font-size:12px; font-weight:600; color:#2563eb;"></span>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="conclusion-banner" id="conclusionBanner"></div>
+    </div>
+
+    <!-- 2. 胜负与分维度 GSB 横向堆叠比例条 -->
+    <div class="card">
+      <div class="card-title">
+        <span>整体及分维度 GSB 胜负分布</span>
+        <div class="gsb-legend">
+          <span><i class="dot" style="background:#2563eb"></i>TapNow 胜</span>
+          <span><i class="dot" style="background:#cbd5e1"></i>平局</span>
+          <span><i class="dot" style="background:#b45309"></i>LibTV 胜</span>
+          <span style="margin-left:8px;">净胜率 = TapNow胜率 − LibTV胜率</span>
+        </div>
+      </div>
+      <div class="card-desc">按「整体结论」「脚本维度」「画面/视频维度」逐项拆解双盲胜负比例，右侧直接呈现 TapNow 相对 LibTV 的净胜率差值。</div>
+      <div id="gsbBarsContainer"></div>
+    </div>
+
+    <!-- 3. 分文博场景选型矩阵表 -->
+    <div class="card">
+      <div class="card-title"><span>分文博场景能力对比矩阵</span></div>
+      <div class="card-desc">按 4 大核心文博宣传场景汇总整体胜率与净胜率（绿色为显著领先，红色为相对短板），直接指导分场景工具选型。</div>
+      <table>
+        <thead>
+          <tr>
+            <th>文博业务场景</th>
+            <th>样本数</th>
+            <th>TapNow 胜率</th>
+            <th>平局率</th>
+            <th>LibTV 胜率</th>
+            <th>净胜率 (TapNow - LibTV)</th>
+            <th>场景选型建议</th>
+          </tr>
+        </thead>
+        <tbody id="sceneMatrixBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 4. 双雷达图 + 维度净胜率差值条 -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>六维 GSB 胜率能力雷达图</span></div>
+        <div class="card-desc">各维度按「胜场 + 0.5×平局」折算综合胜率（0–100%）。</div>
+        <div id="radarGsbChart" class="chart-box"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Agent 专属维度健康度雷达图</span></div>
+        <div class="card-desc">按问题标签未命中率计算（100% 代表该项零失误）。</div>
+        <div id="radarHealthChart" class="chart-box"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>分维度净胜率差值对比（TapNow 相对 LibTV）</span></div>
+      <div class="card-desc">正向（蓝色）表示 TapNow 领先，负向（棕色）表示 LibTV 领先，直观定位两款产品的核心能力差异。</div>
+      <div id="deltaBarChart" style="width:100%; height:260px;"></div>
+    </div>
+
+    <!-- 5. 问题标签热力矩阵 -->
+    <div class="card">
+      <div class="card-title"><span>问题标签（Badcase）热力对比矩阵</span></div>
+      <div class="card-desc">聚焦视频 Agent 可控的脚本与分镜问题（已排除底层视频模型畸变/穿模因素），点击任意「筛选明细」可快速定位原片。</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:180px;">问题标签</th>
+            <th style="width:110px;">所属大类</th>
+            <th>TapNow 命中率与频次</th>
+            <th>LibTV 命中率与频次</th>
+          </tr>
+        </thead>
+        <tbody id="heatmapBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 6. 题目结果明细与组合筛选 -->
+    <div class="card" id="detailTableCard">
+      <div class="card-title">
+        <span>题目结果明细与原片反查</span>
+        <span id="filteredCountBadge" class="badge badge-gray"></span>
+      </div>
+      <div class="filter-bar">
+        <label>胜负关系：
+          <select id="filterWinner" onchange="renderDetailTable()">
+            <option value="ALL">全部</option>
+            <option value="TapNow">TapNow 胜</option>
+            <option value="Tie">平局</option>
+            <option value="LibTV">LibTV 胜</option>
+          </select>
+        </label>
+        <label>文博场景：
+          <select id="filterScene" onchange="renderDetailTable()"></select>
+        </label>
+        <label>问题标签：
+          <select id="filterTag" onchange="renderDetailTable()"></select>
+        </label>
+        <input type="text" id="filterKeyword" placeholder="搜索题号 / Prompt 关键词..." oninput="renderDetailTable()" style="min-width:200px;" />
+        <button class="btn" onclick="resetFilters()">重置筛选</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>题号</th>
+            <th>文博场景</th>
+            <th>输入模态</th>
+            <th>Prompt 摘要</th>
+            <th>整体 GSB</th>
+            <th>TapNow 标签</th>
+            <th>LibTV 标签</th>
+            <th style="width:110px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="detailTableBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ==================== VIEW 2: 逐题盲评工作台 ==================== -->
+  <div id="viewWorkbench" class="view-section">
+    <div class="wb-toolbar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span id="wbTaskId" class="badge badge-blue" style="font-size:13px;">NJ_001</span>
+        <span id="wbScene" class="badge badge-amber"></span>
+        <span id="wbInputMode" class="badge badge-gray"></span>
+        <span id="wbProgress" style="font-size:12px; color:#64748b;"></span>
+        <label style="font-size:12px; color:#475569; margin-left:8px; cursor:pointer;">
+          <input type="checkbox" id="revealModelToggle" onchange="renderWorkbench()" /> 复盘模式（显示真实产品名）
+        </label>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:12px; color:#64748b;">标注员：</span>
+        <input type="text" id="annotatorInput" value="高誉恩" style="width:84px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;" />
+        <button class="btn" onclick="syncPlayVideos()">⏯ 同步播放/暂停</button>
+        <button class="btn" onclick="resetVideos()">⏮ 同步归零</button>
+        <button class="btn" onclick="prevTask()">⬅ 上一题</button>
+        <button class="btn btn-primary" onclick="nextTask()">保存并下一题 ➡</button>
+      </div>
+    </div>
+
+    <div class="wb-grid">
+      <!-- Left Column: Prompt + Ref Image + Scripts -->
+      <div class="wb-col wb-left">
+        <div style="font-weight:600; font-size:13px; margin-bottom:6px;">📌 评测提示词（Prompt）</div>
+        <div id="wbPrompt" style="font-size:12.5px; color:#334155; background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;"></div>
+
+        <div class="ref-box">
+          <div style="font-size:20px; margin-bottom:4px;">🏛️</div>
+          <div id="wbRefLabel" style="font-weight:600; color:#334155;"></div>
+          <div style="font-size:11px; margin-top:2px;">（接入真实首帧图后直接在此预览）</div>
+        </div>
+
+        <div style="font-weight:600; font-size:13px; margin-top:12px;">📝 生成脚本对比（脚本维度依据）</div>
+        <div style="font-size:11.5px; color:#2563eb; font-weight:600; margin-top:8px;" id="wbScriptTitleA">模型 A 脚本</div>
+        <div id="wbScriptA" class="script-card"></div>
+        <div style="font-size:11.5px; color:#b45309; font-weight:600; margin-top:10px;" id="wbScriptTitleB">模型 B 脚本</div>
+        <div id="wbScriptB" class="script-card"></div>
+      </div>
+
+      <!-- Middle Column: Stacked Large Videos -->
+      <div class="wb-col">
+        <div class="video-stack-item">
+          <div class="video-header">
+            <span id="wbVideoTitleA" style="color:#2563eb;">🎬 模型 A（盲评匿名）</span>
+            <span class="badge badge-blue">上方对比源</span>
+          </div>
+          <video id="wbVideoA" controls playsinline></video>
+        </div>
+        <div class="video-stack-item">
+          <div class="video-header">
+            <span id="wbVideoTitleB" style="color:#b45309;">🎬 模型 B（盲评匿名）</span>
+            <span class="badge badge-amber">下方对比源</span>
+          </div>
+          <video id="wbVideoB" controls playsinline></video>
+        </div>
+      </div>
+
+      <!-- Right Column: Dimension Cards & Tags -->
+      <div class="wb-col wb-right">
+        <div style="font-weight:600; font-size:13px; margin-bottom:10px; display:flex; justify-content:space-between;">
+          <span>✅ 双维度 GSB 评估与问题打标</span>
+          <span style="font-size:11px; color:#64748b; font-weight:400;">点击即自动保存</span>
+        </div>
+
+        <!-- Overall GSB -->
+        <div class="dim-card" style="background:#eff6ff; border-color:#bfdbfe;">
+          <div class="dim-card-head">
+            <span>🏆 整体综合判定（总 GSB）</span>
+            <span class="badge badge-blue">必填</span>
+          </div>
+          <div class="gsb-pills" id="overallGsbPills"></div>
+        </div>
+
+        <!-- Sub-dimensions -->
+        <div style="font-size:12px; font-weight:600; color:#475569; margin:12px 0 6px;">一、脚本维度（典籍拆解与提示词）</div>
+        <div id="scriptDimCards"></div>
+
+        <div style="font-size:12px; font-weight:600; color:#475569; margin:12px 0 6px;">二、画面/视频维度（分镜与成片表现）</div>
+        <div id="visualDimCards"></div>
+
+        <!-- Problem Tags -->
+        <div class="dim-card" style="margin-top:12px;">
+          <div class="dim-card-head"><span id="wbTagHeaderA" style="color:#2563eb;">模型 A 问题标签（多选）</span></div>
+          <div id="wbTagsA"></div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-card-head"><span id="wbTagHeaderB" style="color:#b45309;">模型 B 问题标签（多选）</span></div>
+          <div id="wbTagsB"></div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div style="font-size:12px; font-weight:600; margin-bottom:4px;">💬 判定备注（复盘依据）</div>
+          <textarea id="wbComment" rows="3" placeholder="简要记录为什么 A 或 B 更好，或标注具体分镜问题..." oninput="saveCurrentComment()" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; font-family:inherit;"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DIMENSIONS = [
+  { key: "script_follow", name: "脚本指令遵循", group: "脚本维度" },
+  { key: "script_pace",   name: "历史叙事与节奏", group: "脚本维度" },
+  { key: "visual_cut",    name: "分镜衔接流畅度", group: "画面/视频维度" },
+  { key: "visual_consist",name: "跨镜头主体一致性", group: "画面/视频维度" },
+  { key: "visual_camera", name: "运镜逻辑与空间感", group: "画面/视频维度" },
+  { key: "visual_motion", name: "动作连贯性与氛围", group: "画面/视频维度" }
+];
+
+const ISSUE_TAGS = [
+  { name: "偏离历史史实", group: "脚本维度" },
+  { name: "指令漏执行", group: "脚本维度" },
+  { name: "剧情节奏拖沓", group: "脚本维度" },
+  { name: "分镜衔接生硬", group: "画面/视频维度" },
+  { name: "跨镜头主体不一致", group: "画面/视频维度" },
+  { name: "运镜逻辑混乱", group: "画面/视频维度" },
+  { name: "动作连贯性差", group: "画面/视频维度" }
+];
+
+let tasks = [{"task_id": "NJ_001", "scene": "古建空间环绕展示", "input_mode": "文本+首帧图", "prompt": "以南京明城墙中华门瓮城三立面图为参考，生成15秒低空环绕展示视频，呈现四重瓮城空间纵深与护城河倒影，用于展厅交互屏。", "ref_image_label": "参考图：中华门瓮城三立面测绘图", "model_a": {"real_model": "TapNow", "script": "【分镜1 0-5s】低空平推穿过中华门第一重券洞，呈现青砖肌理与城门阴影。\n【分镜2 5-10s】镜头缓慢螺旋上升，完整交代四重瓮城回字形防御布局。\n【分镜3 10-15s】拉远定格护城河黄昏倒影，留白用于展厅标题叠加。", "video_url": "./videos/flower.mp4"}, "model_b": {"real_model": "LibTV", "script": "【分镜1 0-7s】固定全景展示明城墙城楼，配旁白介绍修建历史。\n【分镜2 7-15s】硬切至城砖近景，水平快速平移结束。", "video_url": "./videos/motion-test.mp4"}}, {"task_id": "NJ_002", "scene": "历史人物故事讲解", "input_mode": "纯文本", "prompt": "基于《明史》典籍，生成明初窑匠烧制城砖并按制刻字留名的15秒历史微故事，要求有情绪递进与古今转场，用于文旅视频号宣传。", "ref_image_label": "无参考图（典籍脚本拆解）", "model_a": {"real_model": "LibTV", "script": "【分镜1 0-4s】砖窑火光特写，老工匠擦汗查验刚出炉的城砖成色。\n【分镜2 4-10s】中景跟拍，工匠在砖模郑重刻下府县与窑匠姓名，神情专注。\n【分镜3 10-15s】叠化转场至六百年后的明城墙实景，铭文清晰可辨。", "video_url": "./videos/motion-test.mp4"}, "model_b": {"real_model": "TapNow", "script": "【分镜1 0-5s】航拍古代热闹街市全景。\n【分镜2 5-10s】切至窑洞外搬运砖块远景，缺少刻字特写。\n【分镜3 10-15s】直接跳转现代游客在城墙拍照画面。", "video_url": "./videos/flower.mp4"}}, {"task_id": "NJ_003", "scene": "文物科普讲解", "input_mode": "文本+首帧图", "prompt": "围绕馆藏明代“青花萧何月下追韩信梅瓶”，生成15秒文物科普短视频，先展示器型比例，再推入瓶身纹饰动态演绎典故。", "ref_image_label": "参考图：青花梅瓶馆藏高清正面图", "model_a": {"real_model": "TapNow", "script": "【分镜1 0-5s】暗场聚光灯下梅瓶360度慢速旋转，突出丰肩敛腹器型。\n【分镜2 5-11s】微距推入瓶腹青花纹饰，动态还原月下策马追赶意境。\n【分镜3 11-15s】拉回博物馆展柜全景，呼应文物年代字幕。", "video_url": "./videos/flower.mp4"}, "model_b": {"real_model": "LibTV", "script": "【分镜1 0-8s】讲解员半身出镜口播梅瓶出土背景。\n【分镜2 8-15s】插入梅瓶静态图片配合缓慢缩放与字幕滚动。", "video_url": "./videos/motion-test.mp4"}}, {"task_id": "NJ_004", "scene": "景区宣传片包装", "input_mode": "纯文本", "prompt": "制作秦淮河夜景与夫子庙古建群的15秒宣传片头，要求通过水墨画卷到实景夜景的无缝转场，展现古今交融氛围。", "ref_image_label": "无参考图（概念片头）", "model_a": {"real_model": "LibTV", "script": "【分镜1 0-6s】画舫沿秦淮河前行，河面灯笼倒影摇曳。\n【分镜2 6-15s】镜头平推展示夫子庙大成殿夜景与沿岸游人。", "video_url": "./videos/motion-test.mp4"}, "model_b": {"real_model": "TapNow", "script": "【分镜1 0-5s】水墨长卷展开古金陵秦淮盛景，镜头沿水路推进。\n【分镜2 5-10s】一镜到底穿过文德桥洞，水墨渐融为实拍华灯夜景。\n【分镜3 10-15s】航拍升空呈现桨声灯影全景，定格片名。", "video_url": "./videos/flower.mp4"}}, {"task_id": "NJ_005", "scene": "古建空间环绕展示", "input_mode": "文本+首帧图", "prompt": "以明孝陵神道石象路秋景航拍图为首帧，生成15秒低空穿行视频，保持两侧石兽比例与对称轴线稳定，展现秋日银杏落叶氛围。", "ref_image_label": "参考图：明孝陵石象路秋景首帧", "model_a": {"real_model": "TapNow", "script": "【分镜1 0-6s】低空沿神道中轴线平稳前推，两侧石象与梧桐依次掠过。\n【分镜2 6-11s】微仰视角穿过飘落银杏叶，突出石雕沧桑质感。\n【分镜3 11-15s】拉升至林冠上方，展现蜿蜒神道秋色全貌。", "video_url": "./videos/flower.mp4"}, "model_b": {"real_model": "LibTV", "script": "【分镜1 0-5s】神道入口固定镜头。\n【分镜2 5-10s】切换右侧石狮近景。\n【分镜3 10-15s】切换空中俯拍树林，中轴线视角断裂。", "video_url": "./videos/motion-test.mp4"}}, {"task_id": "NJ_006", "scene": "历史人物故事讲解", "input_mode": "纯文本", "prompt": "生成郑和在南京龙江宝船厂督造宝船的15秒叙事短片，要求人物服饰符合明代形制，体现船坞宏大尺度与人物神态连贯。", "ref_image_label": "无参考图（历史叙事）", "model_a": {"real_model": "LibTV", "script": "【分镜1 0-5s】船坞全景，巨型木质龙骨林立，工匠挥斧劳作。\n【分镜2 5-10s】郑和身着明代官服展开航海图纸，与造船大匠交谈。\n【分镜3 10-15s】抬头远眺长江入海口，风帆意象叠化收尾。", "video_url": "./videos/motion-test.mp4"}, "model_b": {"real_model": "TapNow", "script": "【分镜1 0-5s】江面古船航行全景。\n【分镜2 5-10s】船厂工匠近景搬运木材，未体现图纸商议环节。\n【分镜3 10-15s】人物背影面向江面，服饰细节前后变化较大。", "video_url": "./videos/flower.mp4"}}, {"task_id": "NJ_007", "scene": "文物科普讲解", "input_mode": "文本+首帧图", "prompt": "针对六朝青瓷莲花尊制作15秒系列科普短片，要求口播节奏明快，画面清晰呼应“仰覆莲瓣”与“盘口长颈”两处结构特点。", "ref_image_label": "参考图：六朝青瓷莲花尊展品图", "model_a": {"real_model": "LibTV", "script": "【分镜1 0-5s】柔和展柜光线下展示莲花尊全貌，标注“盘口长颈”。\n【分镜2 5-10s】中景缓移至腹部仰覆莲瓣浮雕，与讲解词精准同步。\n【分镜3 10-15s】定格青瓷釉色光泽，弹出六朝博物馆导览卡。", "video_url": "./videos/motion-test.mp4"}, "model_b": {"real_model": "TapNow", "script": "【分镜1 0-6s】暗调特写旋转展示器身。\n【分镜2 6-12s】快速环绕运镜，莲瓣局部停留时间不足。\n【分镜3 12-15s】拉远淡出。", "video_url": "./videos/flower.mp4"}}, {"task_id": "NJ_008", "scene": "景区宣传片包装", "input_mode": "文本+视频参考", "prompt": "参考实拍航拍运镜节奏，生成大报恩寺琉璃塔古今变迁15秒宣传片段，突出塔身琉璃光影与现代玻璃塔夜景呼应。", "ref_image_label": "参考视频：实拍航拍运镜模板（5s）", "model_a": {"real_model": "TapNow", "script": "【分镜1 0-5s】复刻参考航拍弧线，呈现古代五彩琉璃塔暮色全景。\n【分镜2 5-10s】随镜头绕塔旋转，光线流转过渡至现代大报恩寺遗址玻璃塔。\n【分镜3 10-15s】夜景灯光点亮，空中定格金陵夜空。", "video_url": "./videos/flower.mp4"}, "model_b": {"real_model": "LibTV", "script": "【分镜1 0-7s】古塔静态插画缓慢推近。\n【分镜2 7-15s】硬切至现代夜景全景，运镜与参考节奏偏差较大。", "video_url": "./videos/motion-test.mp4"}}];
+let resultsMap = {};
+[{"task_id": "NJ_001", "annotator": "高誉恩", "overall_gsb": "A_win", "dim_gsb": {"script_follow": "A_win", "script_pace": "A_win", "visual_cut": "A_win", "visual_consist": "Tie", "visual_camera": "A_win", "visual_motion": "A_win"}, "tags_a": [], "tags_b": ["分镜衔接生硬", "运镜逻辑混乱"], "comment": "A（TapNow）环绕上升运镜流畅，完整交代瓮城空间；B（LibTV）为硬切平移，空间感弱。"}, {"task_id": "NJ_002", "annotator": "高誉恩", "overall_gsb": "A_win", "dim_gsb": {"script_follow": "A_win", "script_pace": "A_win", "visual_cut": "A_win", "visual_consist": "A_win", "visual_camera": "Tie", "visual_motion": "A_win"}, "tags_a": [], "tags_b": ["指令漏执行", "剧情节奏拖沓"], "comment": "A（LibTV）精准还原刻字留名特写与情绪过渡；B（TapNow）漏掉核心刻字情节。"}, {"task_id": "NJ_003", "annotator": "高誉恩", "overall_gsb": "A_win", "dim_gsb": {"script_follow": "A_win", "script_pace": "Tie", "visual_cut": "A_win", "visual_consist": "A_win", "visual_camera": "A_win", "visual_motion": "A_win"}, "tags_a": [], "tags_b": ["分镜衔接生硬", "动作连贯性差"], "comment": "A（TapNow）从器型推入纹饰动态演绎很有视觉冲击力；B（LibTV）偏向静态图文口播。"}, {"task_id": "NJ_004", "annotator": "高誉恩", "overall_gsb": "B_win", "dim_gsb": {"script_follow": "B_win", "script_pace": "B_win", "visual_cut": "B_win", "visual_consist": "Tie", "visual_camera": "B_win", "visual_motion": "B_win"}, "tags_a": ["指令漏执行", "运镜逻辑混乱"], "tags_b": [], "comment": "B（TapNow）较好实现了水墨画卷到实拍夜景的一镜到底转场；A（LibTV）未体现水墨转场要求。"}, {"task_id": "NJ_005", "annotator": "高誉恩", "overall_gsb": "A_win", "dim_gsb": {"script_follow": "A_win", "script_pace": "Tie", "visual_cut": "A_win", "visual_consist": "A_win", "visual_camera": "A_win", "visual_motion": "Tie"}, "tags_a": ["跨镜头主体不一致"], "tags_b": ["分镜衔接生硬", "运镜逻辑混乱", "跨镜头主体不一致"], "comment": "两款在复杂石雕空间展示上都有轻微跨镜头一致性波动，但A（TapNow）中轴线穿行更稳。"}, {"task_id": "NJ_006", "annotator": "高誉恩", "overall_gsb": "A_win", "dim_gsb": {"script_follow": "A_win", "script_pace": "A_win", "visual_cut": "Tie", "visual_consist": "A_win", "visual_camera": "Tie", "visual_motion": "A_win"}, "tags_a": [], "tags_b": ["偏离历史史实", "跨镜头主体不一致", "指令漏执行"], "comment": "A（LibTV）人物资产化更稳，明代官服形制前后一致；B（TapNow）出现服饰跳变且漏掉看图纸情节。"}, {"task_id": "NJ_007", "annotator": "高誉恩", "overall_gsb": "Tie", "dim_gsb": {"script_follow": "A_win", "script_pace": "A_win", "visual_cut": "Tie", "visual_consist": "A_win", "visual_camera": "B_win", "visual_motion": "Tie"}, "tags_a": [], "tags_b": ["剧情节奏拖沓"], "comment": "A（LibTV）科普结构与口播呼应更准确，B（TapNow）光影与环绕镜头更有质感，综合持平。"}, {"task_id": "NJ_008", "annotator": "高誉恩", "overall_gsb": "A_win", "dim_gsb": {"script_follow": "A_win", "script_pace": "Tie", "visual_cut": "A_win", "visual_consist": "Tie", "visual_camera": "A_win", "visual_motion": "A_win"}, "tags_a": ["运镜逻辑混乱"], "tags_b": ["运镜逻辑混乱", "分镜衔接生硬", "动作连贯性差"], "comment": "视频参考输入整体难度高，A（TapNow）对航拍弧线复刻度优于B（LibTV），但仍有优化空间。"}].forEach(r => { resultsMap[r.task_id] = r; });
+
+let currentIdx = 0;
+let chartRadarGsb = null, chartRadarHealth = null, chartDeltaBar = null;
+
+// File Imports
+document.getElementById('taskFileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    tasks = JSON.parse(evt.target.result);
+    resultsMap = {};
+    currentIdx = 0;
+    refreshAll();
+    switchTab('workbench');
+    alert(`已导入 ${tasks.length} 道评测任务，可直接开始盲评！`);
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('resultFileInput').addEventListener('change', async e => {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+  let count = 0;
+  for (const f of files) {
+    const text = await f.text();
+    const arr = JSON.parse(text);
+    arr.forEach(item => {
+      resultsMap[item.task_id] = item;
+      count++;
+    });
+  }
+  refreshAll();
+  switchTab('report');
+  alert(`已成功导入并合并 ${count} 条评测记录！`);
+});
+
+function switchTab(tab) {
+  document.getElementById('viewReport').classList.toggle('active', tab === 'report');
+  document.getElementById('viewWorkbench').classList.toggle('active', tab === 'workbench');
+  document.getElementById('tabReport').classList.toggle('active', tab === 'report');
+  document.getElementById('tabWorkbench').classList.toggle('active', tab === 'workbench');
+  if (tab === 'report') {
+    renderReport();
+    setTimeout(() => {
+      chartRadarGsb && chartRadarGsb.resize();
+      chartRadarHealth && chartRadarHealth.resize();
+      chartDeltaBar && chartDeltaBar.resize();
+    }, 60);
+  } else {
+    renderWorkbench();
+  }
+}
+
+function getOrCreateRecord(taskId) {
+  if (!resultsMap[taskId]) {
+    resultsMap[taskId] = {
+      task_id: taskId,
+      annotator: document.getElementById('annotatorInput')?.value || '高誉恩',
+      overall_gsb: '',
+      dim_gsb: {},
+      tags_a: [],
+      tags_b: [],
+      comment: ''
+    };
+  }
+  return resultsMap[taskId];
+}
+
+function mapWinner(val, ma, mb) {
+  if (val === 'A_win') return ma;
+  if (val === 'B_win') return mb;
+  if (val === 'Tie') return 'Tie';
+  return '';
+}
+
+// ==================== WORKBENCH ====================
+function renderWorkbench() {
+  if (!tasks.length) return;
+  const t = tasks[currentIdx];
+  const rec = getOrCreateRecord(t.task_id);
+  const reveal = document.getElementById('revealModelToggle').checked;
+  const labelA = reveal ? `模型 A (${t.model_a.real_model})` : '模型 A（匿名）';
+  const labelB = reveal ? `模型 B (${t.model_b.real_model})` : '模型 B（匿名）';
+
+  document.getElementById('wbTaskId').innerText = t.task_id;
+  document.getElementById('wbScene').innerText = t.scene;
+  document.getElementById('wbInputMode').innerText = t.input_mode || '文本+图';
+  const doneCount = Object.values(resultsMap).filter(r => r.overall_gsb).length;
+  document.getElementById('wbProgress').innerText = `第 ${currentIdx + 1} / ${tasks.length} 题（已完成 ${doneCount} 题）`;
+
+  document.getElementById('wbPrompt').innerText = t.prompt;
+  document.getElementById('wbRefLabel').innerText = t.ref_image_label || '无首帧参考图';
+  document.getElementById('wbScriptTitleA').innerText = `${labelA} 脚本`;
+  document.getElementById('wbScriptTitleB').innerText = `${labelB} 脚本`;
+  document.getElementById('wbScriptA').innerText = t.model_a.script;
+  document.getElementById('wbScriptB').innerText = t.model_b.script;
+
+  document.getElementById('wbVideoTitleA').innerText = `🎬 ${labelA}`;
+  document.getElementById('wbVideoTitleB').innerText = `🎬 ${labelB}`;
+  const va = document.getElementById('wbVideoA');
+  const vb = document.getElementById('wbVideoB');
+  if (va.getAttribute('data-src') !== t.model_a.video_url) {
+    va.src = t.model_a.video_url;
+    va.setAttribute('data-src', t.model_a.video_url);
+  }
+  if (vb.getAttribute('data-src') !== t.model_b.video_url) {
+    vb.src = t.model_b.video_url;
+    vb.setAttribute('data-src', t.model_b.video_url);
+  }
+
+  // Overall pills
+  document.getElementById('overallGsbPills').innerHTML = renderGsbPills('overall', rec.overall_gsb, labelA, labelB);
+
+  // Dimension cards
+  const scriptHtml = DIMENSIONS.filter(d => d.group === '脚本维度').map(d => `
+    <div class="dim-card">
+      <div class="dim-card-head"><span>${d.name}</span></div>
+      <div class="gsb-pills">${renderGsbPills(d.key, rec.dim_gsb[d.key] || '', 'A 更好', 'B 更好')}</div>
+    </div>`).join('');
+  const visualHtml = DIMENSIONS.filter(d => d.group === '画面/视频维度').map(d => `
+    <div class="dim-card">
+      <div class="dim-card-head"><span>${d.name}</span></div>
+      <div class="gsb-pills">${renderGsbPills(d.key, rec.dim_gsb[d.key] || '', 'A 更好', 'B 更好')}</div>
+    </div>`).join('');
+  document.getElementById('scriptDimCards').innerHTML = scriptHtml;
+  document.getElementById('visualDimCards').innerHTML = visualHtml;
+
+  // Tags
+  document.getElementById('wbTagHeaderA').innerText = `${labelA} 问题标签（多选）`;
+  document.getElementById('wbTagHeaderB').innerText = `${labelB} 问题标签（多选）`;
+  document.getElementById('wbTagsA').innerHTML = ISSUE_TAGS.map(tg => {
+    const chk = (rec.tags_a || []).includes(tg.name);
+    return `<span class="tag-chip ${chk?'checked':''}" onclick="toggleTag('A','${tg.name}')">${chk?'✓ ':''}${tg.name}</span>`;
+  }).join('');
+  document.getElementById('wbTagsB').innerHTML = ISSUE_TAGS.map(tg => {
+    const chk = (rec.tags_b || []).includes(tg.name);
+    return `<span class="tag-chip ${chk?'checked':''}" onclick="toggleTag('B','${tg.name}')">${chk?'✓ ':''}${tg.name}</span>`;
+  }).join('');
+
+  document.getElementById('wbComment').value = rec.comment || '';
+}
+
+function renderGsbPills(dimKey, val, textA, textB) {
+  return `
+    <div class="gsb-pill ${val==='A_win'?'sel-a':''}" onclick="setGsb('${dimKey}','A_win')">${textA.replace('（匿名）','')}</div>
+    <div class="gsb-pill ${val==='Tie'?'sel-t':''}" onclick="setGsb('${dimKey}','Tie')">持平</div>
+    <div class="gsb-pill ${val==='B_win'?'sel-b':''}" onclick="setGsb('${dimKey}','B_win')">${textB.replace('（匿名）','')}</div>
+  `;
+}
+
+function setGsb(dimKey, val) {
+  const t = tasks[currentIdx];
+  const rec = getOrCreateRecord(t.task_id);
+  rec.annotator = document.getElementById('annotatorInput').value || '高誉恩';
+  if (dimKey === 'overall') rec.overall_gsb = val;
+  else rec.dim_gsb[dimKey] = val;
+  renderWorkbench();
+}
+
+function toggleTag(side, tagName) {
+  const t = tasks[currentIdx];
+  const rec = getOrCreateRecord(t.task_id);
+  const arr = side === 'A' ? rec.tags_a : rec.tags_b;
+  const idx = arr.indexOf(tagName);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(tagName);
+  renderWorkbench();
+}
+
+function saveCurrentComment() {
+  const t = tasks[currentIdx];
+  const rec = getOrCreateRecord(t.task_id);
+  rec.comment = document.getElementById('wbComment').value;
+}
+
+function prevTask() { if (currentIdx > 0) { currentIdx--; renderWorkbench(); } }
+function nextTask() {
+  if (currentIdx < tasks.length - 1) { currentIdx++; renderWorkbench(); }
+  else { alert('已到达最后一题，可点击顶部「自动化评测总报告」查看汇总图表或导出结果！'); }
+}
+function syncPlayVideos() {
+  const va = document.getElementById('wbVideoA'), vb = document.getElementById('wbVideoB');
+  if (va.paused) { va.play(); vb.play(); } else { va.pause(); vb.pause(); }
+}
+function resetVideos() {
+  const va = document.getElementById('wbVideoA'), vb = document.getElementById('wbVideoB');
+  va.currentTime = 0; vb.currentTime = 0;
+}
+
+function jumpToTask(taskId) {
+  const idx = tasks.findIndex(t => t.task_id === taskId);
+  if (idx >= 0) {
+    currentIdx = idx;
+    document.getElementById('revealModelToggle').checked = true;
+    switchTab('workbench');
+  }
+}
+
+// ==================== REPORT ====================
+function buildNormalizedData() {
+  const rows = [];
+  tasks.forEach(t => {
+    const rec = resultsMap[t.task_id];
+    if (!rec || !rec.overall_gsb) return;
+    const ma = t.model_a.real_model, mb = t.model_b.real_model;
+    const overallWin = mapWinner(rec.overall_gsb, ma, mb);
+    const dims = {};
+    DIMENSIONS.forEach(d => {
+      dims[d.key] = mapWinner(rec.dim_gsb?.[d.key] || rec.overall_gsb, ma, mb);
+    });
+    const tapTags = ma === 'TapNow' ? (rec.tags_a || []) : (rec.tags_b || []);
+    const libTags = ma === 'LibTV' ? (rec.tags_a || []) : (rec.tags_b || []);
+    rows.push({
+      task_id: t.task_id, scene: t.scene, input_mode: t.input_mode || '文本+图',
+      prompt: t.prompt, annotator: rec.annotator || '高誉恩',
+      overall: overallWin, dims, tapTags, libTags,
+      allTags: Array.from(new Set([...tapTags, ...libTags])),
+      comment: rec.comment || ''
+    });
+  });
+  return rows;
+}
+
+function calcGsbPct(list) {
+  const n = list.length || 1;
+  const tap = list.filter(x => x === 'TapNow').length;
+  const tie = list.filter(x => x === 'Tie').length;
+  const lib = list.filter(x => x === 'LibTV').length;
+  const tapPct = +(tap / n * 100).toFixed(1);
+  const tiePct = +(tie / n * 100).toFixed(1);
+  const libPct = +(lib / n * 100).toFixed(1);
+  const delta = +(tapPct - libPct).toFixed(1);
+  return { n: list.length, tap, tie, lib, tapPct, tiePct, libPct, delta };
+}
+
+function renderReport() {
+  const rows = buildNormalizedData();
+  const totalTasks = tasks.length || 1;
+  const done = rows.length;
+  const pctDone = Math.round(done / totalTasks * 100);
+  document.getElementById('progressFill').style.width = pctDone + '%';
+  document.getElementById('progressRatio').innerText = `${done} / ${tasks.length} 题 (${pctDone}%)`;
+  const annotators = new Set(rows.map(r => r.annotator)).size || 1;
+  document.getElementById('reportMetaBadge').innerText = `有效样本 ${done} 题 ｜ ${annotators} 名标注员`;
+
+  const ov = calcGsbPct(rows.map(r => r.overall));
+
+  // 1. KPI Grid (8 cards like Data Studio)
+  const deltaColor = ov.delta > 0 ? 'color:#2563eb' : (ov.delta < 0 ? 'color:#b45309' : '');
+  const deltaSign = ov.delta > 0 ? '+' : '';
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-box"><div class="kpi-label">有效盲评样本</div><div class="kpi-val">${done} 题</div><div class="kpi-sub">覆盖 4 类南京文博宣传场景</div></div>
+    <div class="kpi-box"><div class="kpi-label">对比评测产品</div><div class="kpi-val">2 款</div><div class="kpi-sub">TapNow vs. LibTV（双盲）</div></div>
+    <div class="kpi-box"><div class="kpi-label">评测维度体系</div><div class="kpi-val">2 大类 / 6 维</div><div class="kpi-sub">脚本维度 + 画面/视频维度</div></div>
+    <div class="kpi-box"><div class="kpi-label">问题标签归因</div><div class="kpi-val">${ISSUE_TAGS.length} 项</div><div class="kpi-sub">聚焦 Agent 链路可控问题</div></div>
+    <div class="kpi-box"><div class="kpi-label">TapNow 整体胜率</div><div class="kpi-val" style="color:#2563eb">${ov.tapPct}%</div><div class="kpi-sub">${ov.tap} / ${done} 题胜出</div></div>
+    <div class="kpi-box"><div class="kpi-label">平局率 (Tie)</div><div class="kpi-val" style="color:#64748b">${ov.tiePct}%</div><div class="kpi-sub">${ov.tie} / ${done} 题持平</div></div>
+    <div class="kpi-box"><div class="kpi-label">LibTV 整体胜率</div><div class="kpi-val" style="color:#b45309">${ov.libPct}%</div><div class="kpi-sub">${ov.lib} / ${done} 题胜出</div></div>
+    <div class="kpi-box"><div class="kpi-label">整体净胜率 (TapNow - LibTV)</div><div class="kpi-val" style="${deltaColor}">${deltaSign}${ov.delta}%</div><div class="kpi-sub">${ov.delta>=0?'TapNow 综合领先':'LibTV 综合领先'}</div></div>
+  `;
+
+  // Conclusion Banner
+  let recText = '';
+  if (ov.delta > 5) {
+    recText = `<strong>选型结论：</strong>TapNow 整体净胜率领先 <strong>+${ov.delta}%</strong>，在古建空间环绕、强运镜宣传片与文物动态演绎场景优势明显；LibTV 在历史人物叙事与角色一致性方面更稳健。建议采用「高规格宣传片选 TapNow + 批量历史故事/科普讲解选 LibTV」的分场景组合方案。`;
+  } else if (ov.delta < -5) {
+    recText = `<strong>选型结论：</strong>LibTV 整体净胜率领先 <strong>+${Math.abs(ov.delta)}%</strong>，在历史人物讲解与脚本遵循度上更稳定；TapNow 强于运镜与动态分镜表现，建议按项目类型搭配选用。`;
+  } else {
+    recText = `<strong>选型结论：</strong>两款产品整体胜负接近（净胜率差 ${deltaSign}${ov.delta}%），各自优势场景清晰，建议按具体文博内容形态分场景选用。`;
+  }
+  document.getElementById('conclusionBanner').innerHTML = recText;
+
+  // 2. Horizontal Stacked GSB Bars
+  const makeBarRow = (name, group, stat, isOverall=false) => {
+    const sign = stat.delta > 0 ? '+' : '';
+    const dStyle = stat.delta > 0 ? 'color:#059669' : (stat.delta < 0 ? 'color:#dc2626' : 'color:#64748b');
+    return `
+      <div class="gsb-row ${isOverall?'overall':''}">
+        <div><span class="gsb-dim-name">${name}</span>${group?`<span class="gsb-dim-group">${group}</span>`:''}</div>
+        <div class="gsb-bar-track">
+          ${stat.tapPct>0?`<div class="gsb-seg seg-a" style="width:${stat.tapPct}%">${stat.tapPct>=12?stat.tapPct+'%':''}</div>`:''}
+          ${stat.tiePct>0?`<div class="gsb-seg seg-t" style="width:${stat.tiePct}%">${stat.tiePct>=12?stat.tiePct+'%':''}</div>`:''}
+          ${stat.libPct>0?`<div class="gsb-seg seg-b" style="width:${stat.libPct}%">${stat.libPct>=12?stat.libPct+'%':''}</div>`:''}
+        </div>
+        <div class="gsb-delta" style="${dStyle}">${sign}${stat.delta}%</div>
+      </div>
+    `;
+  };
+
+  const dimStats = DIMENSIONS.map(d => ({ ...d, stat: calcGsbPct(rows.map(r => r.dims[d.key])) }));
+  document.getElementById('gsbBarsContainer').innerHTML =
+    makeBarRow('整体结论（总 GSB）', '', ov, true) +
+    dimStats.map(d => makeBarRow(d.name, d.group, d.stat)).join('');
+
+  // 3. Scene Matrix
+  const scenes = Array.from(new Set(tasks.map(t => t.scene)));
+  document.getElementById('sceneMatrixBody').innerHTML = scenes.map(sc => {
+    const sRows = rows.filter(r => r.scene === sc);
+    const st = calcGsbPct(sRows.map(r => r.overall));
+    const cls = st.delta > 0 ? 'cell-pos' : (st.delta < 0 ? 'cell-neg' : '');
+    const sign = st.delta > 0 ? '+' : '';
+    const advice = st.delta > 0 ? '优先选用 TapNow' : (st.delta < 0 ? '优先选用 LibTV' : '按预算/风格任选');
+    return `
+      <tr>
+        <td><strong>${sc}</strong></td>
+        <td>${st.n} 题</td>
+        <td>${st.tapPct}% (${st.tap})</td>
+        <td>${st.tiePct}% (${st.tie})</td>
+        <td>${st.libPct}% (${st.lib})</td>
+        <td class="${cls}">${sign}${st.delta}%</td>
+        <td><span class="badge ${st.delta>0?'badge-blue':(st.delta<0?'badge-amber':'badge-gray')}">${advice}</span></td>
+      </tr>
+    `;
+  }).join('');
+
+  // 4. Charts (Radar GSB + Radar Health + Diverging Delta Bar)
+  if (typeof echarts !== 'undefined') {
+    if (!chartRadarGsb) chartRadarGsb = echarts.init(document.getElementById('radarGsbChart'));
+    if (!chartRadarHealth) chartRadarHealth = echarts.init(document.getElementById('radarHealthChart'));
+    if (!chartDeltaBar) chartDeltaBar = echarts.init(document.getElementById('deltaBarChart'));
+
+    const tapRadar = dimStats.map(d => +(d.stat.tapPct + d.stat.tiePct * 0.5).toFixed(1));
+    const libRadar = dimStats.map(d => +(d.stat.libPct + d.stat.tiePct * 0.5).toFixed(1));
+
+    chartRadarGsb.setOption({
+      tooltip: { trigger: 'item' },
+      legend: { top: 0, data: ['TapNow', 'LibTV'] },
+      radar: {
+        center: ['50%', '56%'], radius: '62%',
+        indicator: dimStats.map(d => ({ name: d.name, max: 100 }))
+      },
+      series: [{
+        type: 'radar',
+        data: [
+          { value: tapRadar, name: 'TapNow', itemStyle: { color: '#2563eb' }, areaStyle: { color: 'rgba(37,99,235,0.16)' } },
+          { value: libRadar, name: 'LibTV', itemStyle: { color: '#b45309' }, areaStyle: { color: 'rgba(180,83,9,0.14)' } }
+        ]
+      }]
+    });
+
+    const healthTags = ISSUE_TAGS.slice(0, 6);
+    const nDone = done || 1;
+    const tapHealth = healthTags.map(tg => +(100 - rows.filter(r => r.tapTags.includes(tg.name)).length / nDone * 100).toFixed(1));
+    const libHealth = healthTags.map(tg => +(100 - rows.filter(r => r.libTags.includes(tg.name)).length / nDone * 100).toFixed(1));
+
+    chartRadarHealth.setOption({
+      tooltip: { trigger: 'item' },
+      legend: { top: 0, data: ['TapNow', 'LibTV'] },
+      radar: {
+        center: ['50%', '56%'], radius: '62%',
+        indicator: healthTags.map(tg => ({ name: tg.name, max: 100 }))
+      },
+      series: [{
+        type: 'radar',
+        data: [
+          { value: tapHealth, name: 'TapNow', itemStyle: { color: '#2563eb' }, areaStyle: { color: 'rgba(37,99,235,0.16)' } },
+          { value: libHealth, name: 'LibTV', itemStyle: { color: '#b45309' }, areaStyle: { color: 'rgba(180,83,9,0.14)' } }
+        ]
+      }]
+    });
+
+    chartDeltaBar.setOption({
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: p => `${p[0].name}<br/>净胜率差：${p[0].value>0?'+':''}${p[0].value}%` },
+      grid: { left: 130, right: 40, top: 16, bottom: 28 },
+      xAxis: { type: 'value', min: -100, max: 100, axisLabel: { formatter: '{value}%' } },
+      yAxis: { type: 'category', data: dimStats.map(d => d.name).reverse() },
+      series: [{
+        type: 'bar', barWidth: 18,
+        data: dimStats.map(d => ({
+          value: d.stat.delta,
+          itemStyle: { color: d.stat.delta >= 0 ? '#2563eb' : '#b45309', borderRadius: 3 }
+        })).reverse(),
+        label: { show: true, position: 'outside', formatter: p => (p.value>0?'+':'') + p.value + '%' }
+      }]
+    });
+  }
+
+  // 5. Problem Tag Heatmap Table
+  const nDone = done || 1;
+  const heatBg = rate => rate === 0 ? '#f8fafc' : `rgba(220, 38, 38, ${Math.min(0.42, 0.08 + rate / 100 * 0.55)})`;
+  document.getElementById('heatmapBody').innerHTML = ISSUE_TAGS.map(tg => {
+    const tapCnt = rows.filter(r => r.tapTags.includes(tg.name)).length;
+    const libCnt = rows.filter(r => r.libTags.includes(tg.name)).length;
+    const tapRate = +(tapCnt / nDone * 100).toFixed(1);
+    const libRate = +(libCnt / nDone * 100).toFixed(1);
+    return `
+      <tr>
+        <td><strong>${tg.name}</strong></td>
+        <td><span class="badge badge-gray">${tg.group}</span></td>
+        <td>
+          <div class="heat-cell" style="background:${heatBg(tapRate)}">
+            <span><strong>${tapRate}%</strong> <span style="color:#475569;font-size:11.5px;">(${tapCnt} 题命中)</span></span>
+            ${tapCnt>0?`<button class="heat-btn" onclick="filterByTag('${tg.name}')">筛选明细</button>`:'<span style="color:#94a3b8;font-size:11px;">零失误</span>'}
+          </div>
+        </td>
+        <td>
+          <div class="heat-cell" style="background:${heatBg(libRate)}">
+            <span><strong>${libRate}%</strong> <span style="color:#475569;font-size:11.5px;">(${libCnt} 题命中)</span></span>
+            ${libCnt>0?`<button class="heat-btn" onclick="filterByTag('${tg.name}')">筛选明细</button>`:'<span style="color:#94a3b8;font-size:11px;">零失误</span>'}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  // Populate Filter Dropdowns once
+  const scSel = document.getElementById('filterScene');
+  if (scSel.options.length <= 1) {
+    scSel.innerHTML = '<option value="ALL">全部场景</option>' + scenes.map(s => `<option value="${s}">${s}</option>`).join('');
+  }
+  const tgSel = document.getElementById('filterTag');
+  if (tgSel.options.length <= 1) {
+    tgSel.innerHTML = '<option value="ALL">全部标签</option>' + ISSUE_TAGS.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+  }
+
+  renderDetailTable();
+}
+
+function filterByTag(tagName) {
+  document.getElementById('filterTag').value = tagName;
+  renderDetailTable();
+  document.getElementById('detailTableCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetFilters() {
+  document.getElementById('filterWinner').value = 'ALL';
+  document.getElementById('filterScene').value = 'ALL';
+  document.getElementById('filterTag').value = 'ALL';
+  document.getElementById('filterKeyword').value = '';
+  renderDetailTable();
+}
+
+function renderDetailTable() {
+  const rows = buildNormalizedData();
+  const fw = document.getElementById('filterWinner').value;
+  const fs = document.getElementById('filterScene').value;
+  const ft = document.getElementById('filterTag').value;
+  const fk = document.getElementById('filterKeyword').value.trim().toLowerCase();
+
+  const filtered = rows.filter(r => {
+    if (fw !== 'ALL' && r.overall !== fw) return false;
+    if (fs !== 'ALL' && r.scene !== fs) return false;
+    if (ft !== 'ALL' && !r.allTags.includes(ft)) return false;
+    if (fk && !r.task_id.toLowerCase().includes(fk) && !r.prompt.toLowerCase().includes(fk)) return false;
+    return true;
+  });
+
+  document.getElementById('filteredCountBadge').innerText = `显示 ${filtered.length} / ${rows.length} 题`;
+  document.getElementById('detailTableBody').innerHTML = filtered.map(r => {
+    const winBadge = r.overall === 'TapNow'
+      ? '<span class="badge badge-blue">TapNow 胜</span>'
+      : (r.overall === 'LibTV' ? '<span class="badge badge-amber">LibTV 胜</span>' : '<span class="badge badge-gray">平局</span>');
+    return `
+      <tr>
+        <td><strong>${r.task_id}</strong></td>
+        <td>${r.scene}</td>
+        <td><span class="badge badge-gray">${r.input_mode}</span></td>
+        <td style="max-width:260px; color:#475569;">${r.prompt.slice(0, 44)}...</td>
+        <td>${winBadge}</td>
+        <td style="color:#b91c1c;">${r.tapTags.join('、') || '<span style="color:#94a3b8">-</span>'}</td>
+        <td style="color:#b91c1c;">${r.libTags.join('、') || '<span style="color:#94a3b8">-</span>'}</td>
+        <td><button class="btn btn-primary" style="padding:4px 10px;" onclick="jumpToTask('${r.task_id}')">查看详情</button></td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:#94a3b8;padding:24px;">暂无匹配的评测记录</td></tr>';
+}
+
+// ==================== EXPORT ====================
+function exportResultsJSON() {
+  const data = Object.values(resultsMap).filter(r => r.overall_gsb);
+  if (!data.length) return alert('当前没有已完成的打分记录！');
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `eval_results_${document.getElementById('annotatorInput').value || 'annotator'}.json`;
+  a.click();
+}
+
+function exportResultsCSV() {
+  const rows = buildNormalizedData();
+  if (!rows.length) return alert('当前没有已完成的打分记录！');
+  const header = ['题号','文博场景','输入模态','标注员','整体GSB','TapNow标签','LibTV标签','备注'];
+  const lines = [header.join(',')].concat(rows.map(r => [
+    r.task_id, r.scene, r.input_mode, r.annotator, r.overall,
+    `"${r.tapTags.join(';')}"`, `"${r.libTags.join(';')}"`, `"${r.comment.replace(/"/g,'""')}"`
+  ].join(',')));
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'eval_results_summary.csv';
+  a.click();
+}
+
+function refreshAll() {
+  renderWorkbench();
+  renderReport();
+}
+
+window.addEventListener('resize', () => {
+  chartRadarGsb && chartRadarGsb.resize();
+  chartRadarHealth && chartRadarHealth.resize();
+  chartDeltaBar && chartDeltaBar.resize();
+});
+
+refreshAll();
+</script>
+</body>
+</html>
