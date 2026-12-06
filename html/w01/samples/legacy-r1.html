@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta name="eval-provenance" content="constructed-demo"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>绘览江生 · 长江生态导览</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:var(--paper);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(100%,1040px);margin:auto;padding:18px clamp(14px,4vw,50px) 40px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 9px;font-size:13px;letter-spacing:.09em}
+header strong{font-size:14px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,6.6vw,62px);line-height:1.15;margin:.2em 0 .18em;letter-spacing:-.04em}
+h2{font-size:clamp(20px,4vw,30px);letter-spacing:-.03em}h3{font-size:18px}section{margin-top:26px}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.options{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.options button{background:transparent;border:1px solid var(--line);padding:4px 15px;border-radius:20px;font-size:14px}
+.options button[aria-pressed=true]{color:var(--paper);background:var(--text);border-color:var(--text)}
+.lead{font-size:15px}.kicker{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.14em}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--text)}
+.art{display:block;width:100%;height:100%;object-fit:cover}
+.editorial h1,.editorial h2,.editorial h3{font-family:"Songti SC","STSong",serif}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+:root{--paper:#fff5df; --text:#523c30; --line:#d3ba90; --accent:#92582e; --sky:#ffdcad; --hill1:#f1bd88; --hill2:#c68e65; --hill3:#916c51; --water:#d2ddbc; --sun:#fff2b2;}
+.river{position:relative;min-height:196px;height:clamp(196px,28vw,300px);overflow:hidden;background:var(--sky);margin-top:14px}
+.river .caption{position:absolute;inset:10% auto auto 4%;padding-right:14px;color:var(--text)}.river .caption .lead{display:inline;background:var(--sky);padding:1px 4px}
+.graphic .river{border-radius:18px}.graphic .river .caption h1{font-weight:850}.editorial .river{border-block:1px solid var(--line)}
+.reach{padding:12px 16px;border-left:4px solid var(--accent);background:color-mix(in srgb,var(--line) 23%,var(--paper))}
+.reach p{font-size:15px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:8px;margin-top:10px}
+.species{position:relative;min-height:108px;text-align:left;background:var(--paper);border:1px solid var(--line);padding:12px;perspective:700px;overflow:hidden}
+.species .face{position:absolute;inset:9px;display:flex;flex-direction:column;justify-content:center;backface-visibility:hidden;transition:transform .43s ease}
+.species .front b{font-size:clamp(17px,3.7vw,23px)}.species small{font-size:13px}.species .back{font-size:14px;line-height:1.5;transform:rotateY(-180deg)}.species[aria-pressed=true] .front{transform:rotateY(180deg)}.species[aria-pressed=true] .back{transform:rotateY(0)}
+.graphic .species{border-radius:12px;background:color-mix(in srgb,var(--sky) 38%,var(--paper))}
+
+header{font-family:"Songti SC","STSong",serif;border-bottom:1px solid currentColor;font-size:14px}
+header strong{display:flex;align-items:center;gap:9px;font-size:16px}header strong:before{content:'';display:inline-block;width:13px;height:13px;background:var(--accent);transform:rotate(45deg)}
+.river{height:clamp(240px,36vw,370px);border-radius:2px}.river .caption{inset:9% auto auto 5%}.river h1{font-size:clamp(44px,7vw,82px);letter-spacing:.04em}.kicker{letter-spacing:.18em}
+.stops{border-bottom:1px solid var(--line);padding-bottom:8px}.stops button{border:none;border-radius:0;font-family:"Songti SC",serif;font-weight:700}
+.reach{border-left:0;background:none;padding:8px 0}.reach h3{font-size:24px}.species{border-inline:0;border-top:2px solid var(--accent)}
+.species .front:after{content:'↺';position:absolute;right:2px;bottom:2px;font-size:17px;color:var(--accent)}
+.storygrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(14px,3vw,42px)}
+.storygrid section{min-width:0}.plate{padding:18px 0 3px;display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.45fr);align-items:end;gap:16px}.plate .lead{border-left:1px solid var(--accent);padding:0 0 0 14px}.title h1{font-size:clamp(34px,6vw,68px)}
+.concepts article{border:0;border-top:1px solid var(--accent);background:transparent;padding:12px 3px}.concepts h3{font-size:22px}.note{font-family:"Songti SC","STSong",serif;font-size:18px;max-width:40em}
+@media(max-width:720px){.storygrid,.plate{grid-template-columns:1fr}.plate{gap:4px}.plate .lead{border:0;padding:0}.river{height:218px}.river h1{font-size:42px}}
+
+</style></head><body class="editorial"><main>
+<header><strong>自然观察室</strong><span>仿真展页</span></header><div class="river"><canvas class="art" width="1000" height="330" role="img" aria-label="群山之间，长江蜿蜒流向远方"></canvas>
+<div class="caption"><div class="kicker">长江可持续发展儿童科普绘本</div><h1>绘览江生</h1><p class="lead">从雪山到海口</p></div></div>
+<div class="storygrid"><section><h2>沿江考察</h2><div class="options stops" aria-label="选择长江河段"><button aria-pressed="true">上游</button><button aria-pressed="false">中游</button><button aria-pressed="false">下游</button></div>
+<div class="reach" aria-live="polite"><h3 id="reach">雪山与峡谷</h3><p id="habitat">冰雪融水汇进溪流，水从高处穿过峡谷，带着泥沙向东走。</p></div></section>
+<section><h2>物种手记</h2><p class="lead">点一点卡片，发现江边的小知识。</p><div class="cards"><button class="species" aria-label="江豚，翻转查看知识" aria-pressed="false"><span class="face front"><b>江豚</b><small>江中的小鲸</small></span><span class="face back">长江江豚用头顶的呼吸孔换气，定期浮出水面。</span></button><button class="species" aria-label="中华鲟，翻转查看知识" aria-pressed="false"><span class="face front"><b>中华鲟</b><small>江海旅行者</small></span><span class="face back">中华鲟会在淡水与海洋之间洄游，一生经历不同的水环境。</span></button><button class="species" aria-label="白鹤，翻转查看知识" aria-pressed="false"><span class="face front"><b>白鹤</b><small>湿地来客</small></span><span class="face back">白鹤越冬时会在浅水湿地觅食，用长喙寻找水生植物。</span></button><button class="species" aria-label="麋鹿，翻转查看知识" aria-pressed="false"><span class="face front"><b>麋鹿</b><small>长蹄的邻居</small></span><span class="face back">麋鹿的蹄子宽大，适合在松软、潮湿的地面行走。</span></button></div></section></div>
+<footer>本页为本地网页评测仿真作品。</footer></main><script>
+function drawing(canvas){
+  const c=canvas.getContext('2d');
+  const poly=(pts,color)=>{c.fillStyle=color;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
+  const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+  const oval=(x,y,rx,ry,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()};
+  const path=(d,color,width=1)=>{c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke(new Path2D(d))};
+  return {c,poly,rect,oval,path};
+}
+
+const {c,poly,rect,oval,path}=drawing(document.querySelector('.river canvas'));
+const colors=getComputedStyle(document.body);
+const tone=name=>colors.getPropertyValue('--'+name).trim();
+const hill1=tone('hill1'), hill2=tone('hill2'), hill3=tone('hill3'), water=tone('water');
+rect(0,0,1000,330,tone('sky'));oval(750,73,37,37,tone('sun'));
+poly([[0,150],[100,114],[152,123],[220,73],[256,106],[328,79],[470,161],[552,141],[655,98],[697,115],[797,51],[846,86],[906,55],[1000,118],[1000,330],[0,330]],hill1);
+poly([[0,190],[88,148],[158,169],[229,125],[310,167],[390,123],[489,178],[598,165],[680,138],[764,165],[874,114],[925,139],[1000,110],[1000,330],[0,330]],hill2);
+poly([[0,181],[45,168],[132,178],[244,216],[355,201],[419,187],[500,202],[579,180],[641,173],[715,193],[798,174],[870,149],[1000,171],[1000,330],[0,330]],hill3);
+c.fillStyle=water;c.fill(new Path2D('M 516 188 C 562 195 404 197 453 205 S 731 212 714 231 S 499 250 579 269 S 834 297 930 330 L 238 330 C 382 298 631 290 513 271 S 467 235 612 226 S 411 218 415 207 S 537 193 504 190 Z'));
+for(let i=0;i<118;i++){const x=(i*173)%1000,y=225+(i*61)%106;const col=i%2?hill2:hill1;if(x<265||x>911){path('M '+x+' '+y+' l 3 -7 m -3 7 l -2 -4',col,1.4)}}
+for(let i=0;i<7;i++){const x=562+i*14,y=80+(i%3)*7;path('M '+x+' '+y+' q 4 0 6 3 q 1 -4 5 -5',hill2,1.7)}
+
+const stops=[
+ ['雪山与峡谷','冰雪融水汇进溪流，水从高处穿过峡谷，带着泥沙向东走。'],
+ ['湖泊与湿地','水在平原上放慢脚步。湖泊、沙洲和芦苇荡为水鸟提供觅食与休息的地方。'],
+ ['江口与潮汐','到了江海交汇处，潮水和径流相遇，大片潮滩随着水位升降显露出来。']
+];
+const stopButtons=[...document.querySelectorAll('.stops button')];
+function selectStop(index){
+  stopButtons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+  document.querySelector('#reach').textContent=stops[index][0];
+  document.querySelector('#habitat').textContent=stops[index][1];
+}
+stopButtons.forEach((b,i)=>b.addEventListener('click',()=>selectStop(i)));
+document.querySelectorAll('.species').forEach(b=>b.addEventListener('click',()=>{
+  b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+}));
+</script></body></html>

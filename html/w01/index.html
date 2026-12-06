@@ -1,1 +1,138 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>项目三 · HTML 生成盲评</title><script>location.replace('../'+location.search+location.hash)</script><a href="../">进入项目三 · 三款 Agent 的 HTML 生成盲评</a></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>视觉改稿验收台 · 绘览江生 W01</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <strong>项目三 <i>/</i> 网页生成 Agent</strong>
+        <div>
+          <a href="../">通用盲评台 ↗</a><a href="../examples/">影像案例 ↗</a>
+        </div>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">W01　/　长江儿童科普导览</p>
+          <h1>视觉改稿验收台</h1>
+          <p>逐版对照《绘览江生》，检查视觉修改、保留项和交互结果。</p>
+        </div>
+      </section>
+      <section aria-label="验收任务">
+        <h2>选择改稿任务</h2>
+        <div id="tasks" class="tasks"></div>
+      </section>
+      <section class="brief">
+        <div>
+          <div class="label">设计师改稿指令</div>
+          <h2 id="taskTitle"></h2>
+          <p id="prompt"></p>
+          <button class="copy" id="copy">复制改稿指令</button>
+          <div id="palette"></div>
+        </div>
+        <div class="constraints">
+          <p><b>本轮修改</b><span id="change"></span></p>
+          <p><b>需要保留</b><span id="keep"></span></p>
+        </div>
+      </section>
+      <section id="compare">
+        <div class="sectionhead">
+          <div>
+            <h2>版本对照</h2>
+            <span id="sampleType" class="sub"></span>
+          </div>
+          <div class="tools">
+            <label
+              >样本
+              <select id="runs"></select></label
+            ><button id="importBtn">导入运行样本</button>
+          </div>
+        </div>
+        <div class="viewbar">
+          <div class="segment" aria-label="预览视口">
+            <button data-view="desktop">桌面 · 1024px</button
+            ><button data-view="mobile">手机 · 375px</button>
+          </div>
+          <button id="reset">重载预览</button>
+        </div>
+        <div id="panes" class="panes"></div>
+      </section>
+      <section id="audit">
+        <div class="sectionhead">
+          <div>
+            <h2>人工验收</h2>
+            <p class="sub">
+              当前视口逐项记录。选择结果后自动汇总，观察说明可回填。
+            </p>
+          </div>
+          <span id="saved" role="status"></span>
+        </div>
+        <div id="checks"></div>
+      </section>
+      <section id="report">
+        <div class="sectionhead">
+          <div>
+            <h2>自动汇总</h2>
+            <p id="scope" class="sub"></p>
+          </div>
+          <button id="download">导出验收报告</button>
+        </div>
+        <div id="stats"></div>
+        <div id="issues"></div>
+      </section>
+      <details id="batch">
+        <summary>跨任务验收记录</summary>
+        <p class="sub">
+          按任务和运行样本自动归集已填写的记录。仿真演示与本机导入分组显示。
+        </p>
+        <div id="ledger"></div>
+      </details>
+    </main>
+    <dialog id="import">
+      <form id="upload">
+        <h2>导入本机运行样本</h2>
+        <p id="importTask"></p>
+        <p class="sub">
+          选择同一次任务的两份独立
+          HTML（图片、样式和脚本建议内嵌）。文件及评审记录保存在当前浏览器。
+        </p>
+        <label
+          >运行名称<input
+            required
+            maxlength="80"
+            name="name"
+            placeholder="工具名称 · 版本 / 日期" /></label
+        ><label
+          >实际发送的修改指令<textarea required name="instruction"></textarea>
+        </label>
+        <label
+          ><span id="beforeLabel"></span
+          ><input
+            type="file"
+            name="before"
+            accept=".html,.htm,text/html"
+            required /></label
+        ><label
+          ><span id="afterLabel"></span
+          ><input
+            type="file"
+            name="after"
+            accept=".html,.htm,text/html"
+            required
+        /></label>
+        <p id="uploadError" role="alert"></p>
+        <div class="tools">
+          <button type="button" id="cancel">取消</button
+          ><button class="primary" type="submit">保存并对照</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="cases.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

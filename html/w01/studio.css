@@ -1,0 +1,392 @@
+:root {
+  --paper: #f6f7f3;
+  --ink: #173a36;
+  --line: #cdd7cd;
+  --mute: #50675e;
+  --accent: #12634f;
+  --pale: #e8efe6;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    15px/1.6 "DM Sans",
+    "PingFang SC",
+    "Microsoft Yahei",
+    sans-serif;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.wrap {
+  width: min(1480px, 94%);
+  margin: auto;
+}
+nav,
+.sectionhead,
+.tools,
+.viewbar,
+.panetop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+nav {
+  min-height: 58px;
+}
+nav i {
+  color: #9aa99b;
+  font-style: normal;
+  margin: 0 7px;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
+nav a {
+  text-decoration: none;
+  margin-left: 16px;
+  font-size: 14px;
+}
+.hero {
+  margin: 24px 0 21px;
+  background:
+    linear-gradient(90deg, #0d362f 4%, #173d33ee 29%, #173d3350 73%),
+    url("../images/gorge.jpg") center 48% / cover;
+  color: #fff;
+  border-radius: 16px;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  padding: 27px clamp(20px, 4vw, 58px);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.hero h1 {
+  font:
+    600 clamp(31px, 4vw, 55px) / 1.22 "Songti SC",
+    "STSong",
+    serif;
+  letter-spacing: 0.035em;
+  margin: 6px 0;
+}
+.hero p {
+  color: #edf6ed;
+}
+.eyebrow,
+.label {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+.label,
+.sub {
+  color: var(--mute);
+}
+h2 {
+  font-size: 21px;
+  line-height: 1.45;
+}
+.tasks,
+.segment,
+#stats,
+#palette,
+.status {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.tasks {
+  margin: 10px 0 14px;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: var(--ink);
+}
+button,
+select {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 11px;
+}
+button {
+  cursor: pointer;
+}
+button:hover,
+select:hover {
+  border-color: #678b79;
+}
+button[aria-pressed="true"],
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 3px solid #bb7429;
+  outline-offset: 2px;
+}
+.brief {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px;
+  padding: 20px 24px;
+  background: #e9efe6;
+  border: 1px solid #cfddcc;
+  border-radius: 12px;
+}
+.brief h2 {
+  margin: 2px 0;
+}
+.constraints {
+  border-left: 1px solid #c1d0bd;
+  padding-left: 24px;
+  align-self: center;
+}
+.constraints p {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  margin: 3px 0;
+}
+.swatch {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+}
+.swatch i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid #0002;
+}
+#palette:not(:empty) {
+  margin-top: 8px;
+}
+.sectionhead {
+  margin: 24px 0 10px;
+}
+.sub,
+#saved {
+  font-size: 13px;
+}
+.viewbar {
+  background: #e7ece7;
+  padding: 8px 12px;
+  border-radius: 10px 10px 0 0;
+}
+.segment {
+  gap: 3px;
+}
+.panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pane {
+  border: 1px solid var(--line);
+  background: white;
+  min-width: 0;
+  border-radius: 0 0 10px 10px;
+  overflow: hidden;
+}
+.panetop {
+  padding: 8px 13px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.panetop button {
+  padding: 2px 9px;
+}
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: #dfe6e1;
+  height: 385px;
+  border-top: 1px solid var(--line);
+}
+iframe {
+  border: 0;
+  background: white;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform-origin: top center;
+}
+.pane:fullscreen {
+  width: 100vw;
+  height: 100vh;
+}
+.pane:fullscreen .stage {
+  height: calc(100vh - 48px);
+}
+.check {
+  display: grid;
+  grid-template-columns: 1.1fr 155px 1fr;
+  align-items: center;
+  gap: 14px;
+  background: white;
+  padding: 12px 17px;
+  border: 1px solid var(--line);
+  margin-top: -1px;
+}
+.check strong,
+.check small {
+  display: block;
+}
+.check small {
+  color: var(--mute);
+  font-size: 13px;
+}
+textarea,
+input:not([type="file"]) {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+textarea {
+  resize: vertical;
+  min-height: 42px;
+}
+.check textarea {
+  height: 43px;
+}
+.tools label {
+  font-size: 13px;
+}
+.tools select {
+  max-width: 260px;
+}
+#report {
+  margin-bottom: 40px;
+}
+#stats {
+  gap: 8px;
+  margin: 12px 0;
+}
+.stat {
+  background: #e6ece4;
+  padding: 8px 18px;
+  border-radius: 8px;
+}
+.stat b {
+  font-size: 21px;
+  margin-right: 7px;
+}
+.issue {
+  display: block;
+  margin: 6px 0;
+}
+dialog {
+  width: min(490px, 94%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  padding: 22px;
+}
+dialog::backdrop {
+  background: #162a2699;
+}
+dialog label {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+}
+#uploadError {
+  color: #9b3028;
+}
+.flash {
+  background: #fff1c8;
+}
+button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 780px) {
+  .brief,
+  .panes,
+  .check {
+    grid-template-columns: 1fr;
+  }
+  .constraints {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 10px 0 0;
+  }
+  .brief,
+  .check {
+    gap: 8px;
+  }
+  .stage {
+    height: 345px;
+  }
+  .tools select {
+    max-width: 175px;
+  }
+  .hero {
+    min-height: 142px;
+  }
+  .wrap {
+    width: 94%;
+  }
+  nav a {
+    margin-left: 6px;
+  }
+  .check textarea {
+    height: 48px;
+  }
+  .tasks button {
+    font-size: 14px;
+  }
+  .hero p {
+    font-size: 14px;
+  }
+}
+.copy {
+  font-size: 12px;
+  padding: 2px 8px;
+  margin: 5px 0;
+  background: transparent;
+}
+#batch {
+  padding: 14px 18px;
+  margin: -17px 0 32px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+#ledger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+#ledger h3 {
+  font-size: 16px;
+}

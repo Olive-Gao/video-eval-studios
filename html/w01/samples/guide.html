@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>绘览江生 · 长江生态导览</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --paper: #fff5dc;
+        --card: #f8dfa5;
+        --accent: #975321;
+        --ink: #503c27;
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.5 "PingFang SC",
+          sans-serif;
+      }
+      body.ink {
+        --paper: #f2f3e9;
+        --card: #c9d8c2;
+        --accent: #315d51;
+        --ink: #233f37;
+      }
+      main {
+        width: min(920px, 94%);
+        margin: auto;
+        padding: 18px 0 40px;
+      }
+      .banner {
+        background:
+          linear-gradient(90deg, #102d35bc, transparent),
+          url("../../images/gorge.jpg") center 48% / cover;
+        color: #fff;
+        padding: 26px;
+        border-radius: 12px;
+      }
+      .banner h1 {
+        font:
+          600 40px "Songti SC",
+          serif;
+        margin: 4px 0;
+      }
+      .banner p {
+        margin: 0;
+        font-size: 15px;
+      }
+      h2 {
+        font:
+          600 24px "Songti SC",
+          serif;
+        margin: 11px 0 8px;
+      }
+      .blocks {
+        display: flex;
+        flex-direction: column;
+      }
+      .route {
+        order: 2;
+      }
+      .focus .route {
+        order: -1;
+        border-left: 6px solid var(--accent);
+        padding-left: 14px;
+      }
+      .focus .route h2 {
+        font-size: 31px;
+      }
+      .focus .creatures h2 {
+        font-size: 21px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      .species {
+        padding: 0;
+        border: 0;
+        text-align: left;
+        min-height: 90px;
+        border-radius: 9px;
+        background: var(--card);
+        overflow: hidden;
+      }
+      .species img {
+        width: 100%;
+        height: 70px;
+        object-fit: cover;
+        display: block;
+      }
+      .species span {
+        display: block;
+        padding: 6px 11px;
+      }
+      .route button {
+        background: transparent;
+        border: 1px solid var(--accent);
+        border-radius: 18px;
+        padding: 4px 15px;
+        margin-right: 5px;
+      }
+      .route button[aria-pressed="true"] {
+        background: var(--accent);
+        color: white;
+      }
+      .dim .route button[aria-pressed="true"] {
+        background: transparent;
+        color: inherit;
+      }
+      .route p {
+        margin: 9px 0;
+        padding: 10px 15px;
+        background: var(--card);
+        border-radius: 8px;
+      }
+      .two .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      @media (max-width: 600px) {
+        .grid,
+        .two .grid {
+          grid-template-columns: 1fr;
+        }
+        .both .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .banner {
+          padding: 14px;
+        }
+        .banner h1 {
+          font-size: 29px;
+        }
+        .species img {
+          height: 50px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="banner">
+        <p>儿童科普绘本 · 线上导览</p>
+        <h1>绘览江生</h1>
+        <p>从上游峡谷到江口湿地，沿着长江认识不同的栖息地。</p>
+      </div>
+      <div class="blocks">
+        <section class="route">
+          <h2>沿江看生态</h2>
+          <div id="stops"></div>
+          <p id="place" aria-live="polite"></p>
+        </section>
+        <section class="creatures">
+          <h2>物种小卡</h2>
+          <div class="grid"></div>
+        </section>
+      </div>
+    </main>
+    <script>
+      const variant = new URLSearchParams(location.search).get("v");
+      const classes = {
+        base: "",
+        palette: "ink dim",
+        hierarchy: "focus",
+        "scope-leak": "two both",
+        "scope-both": "two both",
+        approved: "ink",
+        carry: "two",
+      };
+      document.body.className = classes[variant] || "";
+      const places = [
+        "雪山与峡谷 · 江水穿过高山峡谷。",
+        "湖泊与湿地 · 芦苇和沙洲为水鸟提供栖息地。",
+        "江口与潮汐 · 江水与潮水在这里相遇。",
+      ];
+      const stops = document.querySelector("#stops");
+      function visit(i) {
+        document.querySelector("#place").textContent = places[i];
+        [...stops.children].forEach((el, j) =>
+          el.setAttribute("aria-pressed", i === j),
+        );
+      }
+      ["上游", "中游", "下游"].forEach((name, i) => {
+        const b = document.createElement("button");
+        b.textContent = name;
+        b.onclick = () => visit(i);
+        stops.append(b);
+      });
+      visit(0);
+      const cards = [
+        ["江豚", "江豚需要浮出水面呼吸。", "estuary"],
+        ["白鹭", "白鹭在浅水处寻找食物。", "wetland"],
+        ["中华鲟", "中华鲟在江海之间洄游。", "gorge"],
+        ["芦苇", "芦苇为湿地动物提供遮蔽。", "wetland"],
+      ];
+      for (const [name, fact, img] of cards) {
+        const b = document.createElement("button"),
+          photo = document.createElement("img"),
+          s = document.createElement("span");
+        b.className = "species";
+        photo.src = "../../images/" + img + ".jpg";
+        photo.alt = "长江栖息地";
+        s.textContent = name;
+        b.append(photo, s);
+        b.setAttribute("aria-pressed", "false");
+        b.onclick = () => {
+          const open = b.getAttribute("aria-pressed") === "false";
+          b.setAttribute("aria-pressed", open);
+          s.textContent = open ? fact : name;
+        };
+        document.querySelector(".grid").append(b);
+      }
+    </script>
+  </body>
+</html>
