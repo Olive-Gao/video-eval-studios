@@ -4,7 +4,25 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>HTML 盲评报告</title>
+  <script>
+    if (
+      new URLSearchParams(location.search).get("embed") === "1" &&
+      window !== parent
+    )
+      document.documentElement.classList.add("embedded");
+  </script>
   <style>
+    .embedded main {
+      padding: 8px 0;
+      max-width: none;
+    }
+    .embedded #back,
+    .embedded h1 {
+      display: none;
+    }
+    .embedded body {
+      background: #f6f7f3;
+    }
     * {
       box-sizing: border-box;
     }

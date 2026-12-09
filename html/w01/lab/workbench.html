@@ -4,7 +4,36 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>Design Skill 对照盲评 · 项目三</title>
+  <script>
+    if (
+      new URLSearchParams(location.search).get("embed") === "1" &&
+      window !== parent
+    )
+      document.documentElement.classList.add("embedded");
+  </script>
   <style>
+    .embedded header,
+    .embedded main > .title,
+    .embedded main > .controls,
+    .embedded #title,
+    .embedded #prompt,
+    .embedded footer {
+      display: none;
+    }
+    .embedded main {
+      max-width: none;
+      padding: 0;
+    }
+    .embedded body {
+      background: #f6f7f3;
+    }
+    .embedded .tools {
+      margin: 8px 0;
+      padding: 8px 0;
+    }
+    .embedded .panel {
+      margin: 12px 0 0;
+    }
     :root {
       --ink: #203c35;
       --green: #175846;
@@ -768,6 +797,8 @@
       save();
     });
     new ResizeObserver(scale).observe($("pair"));
+    if (document.documentElement.classList.contains("embedded"))
+      document.querySelector("details.panel").open = false;
     function selectRound(r) {
       round = r;
       loadFrames();
@@ -785,6 +816,7 @@
     $("brief").onclick = () => $("briefBox").showModal();
     $("ref").onclick = () => $("light").showModal();
     function move(d) {
+      if (document.documentElement.classList.contains("embedded")) return;
       if (idx + d >= 0 && idx + d < pack.tasks.length) {
         idx += d;
         render();

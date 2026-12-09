@@ -25,6 +25,48 @@
           </p>
         </div>
       </section>
+      <section id="live-examples" aria-labelledby="preview-heading">
+        <div class="sectionhead">
+          <h2 id="preview-heading">案例预览</h2>
+          <span class="sub">仿真样本 · 可直接操作</span>
+        </div>
+        <div class="example-choices" aria-label="选择案例">
+          <button data-example="T001" aria-pressed="true">
+            <img
+              src="lab/interview/assets/refs/q01_ref.svg"
+              alt="瑞士网格建筑展厅参考图"
+            /><span><b>建筑展厅</b><small>瑞士网格 · 窄屏溢出</small></span>
+          </button>
+          <button data-example="T002" aria-pressed="false">
+            <img
+              src="lab/interview/assets/refs/q02_ref.svg"
+              alt="黑色 Bento 品牌页参考图"
+            /><span
+              ><b>声音工具订阅页</b><small>Bento Grid · 价格切换</small></span
+            >
+          </button>
+          <button data-example="T003" aria-pressed="false">
+            <img
+              src="lab/interview/assets/refs/q03_ref.svg"
+              alt="杂志式城市数据月报参考图"
+            /><span><b>城市步行看板</b><small>杂志排版 · 分歧复核</small></span>
+          </button>
+        </div>
+        <div class="example-actions">
+          <p id="example-hint" role="status"></p>
+          <div>
+            <button id="preview-reference">放大参考图</button>
+            <button id="preview-report" aria-pressed="false">
+              查看分歧仲裁
+            </button>
+          </div>
+        </div>
+        <iframe id="example-view" title="当前案例的交互预览"></iframe>
+        <dialog id="example-lightbox">
+          <button aria-label="关闭参考图" type="button">关闭</button
+          ><img alt="" />
+        </dialog>
+      </section>
       <section class="labnav" aria-label="评测入口">
         <a href="lab/workbench.html"
           ><b>Design Skill 对照盲评 →</b
@@ -39,11 +81,6 @@
           ><span>查看仿真指标，回到分歧样本复核</span></a
         >
       </section>
-      <p class="interview-links"><b>面试演示 · 仿真样本</b>
-        <a href="lab/workbench.html?base=interview/tasks&amp;reviewer=r01&amp;task=T001&amp;round=v2&amp;viewport=mobile">展厅 · 查看溢出</a>
-        <a href="lab/workbench.html?base=interview/tasks&amp;reviewer=r03&amp;task=T002&amp;round=v2&amp;viewport=mobile">订阅 · 复现报错</a>
-        <a href="lab/interview/tasks/report.html#conflicts">看板 · 仲裁分歧</a>
-      </p>
       <section aria-label="验收任务">
         <h2>W01 · 选择改稿任务</h2>
         <div id="tasks" class="tasks"></div>
@@ -153,6 +190,7 @@
         </div>
       </form>
     </dialog>
+    <script src="examples-preview.js"></script>
     <script src="cases.js"></script>
     <script src="studio.js"></script>
   </body>
