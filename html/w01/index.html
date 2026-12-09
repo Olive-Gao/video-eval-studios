@@ -4,32 +4,51 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>HTML 网页生成 Agent · 视觉评测工作台</title>
-    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="studio.css?v=atelier2" />
   </head>
   <body>
     <header>
       <nav class="wrap">
-        <strong>项目三 <i>/</i> 网页生成 Agent</strong>
+        <strong class="wordmark"
+          ><span class="brand-flower" aria-hidden="true">✳</span> Design Review
+          <i>/</i> 视觉评测</strong
+        >
         <div>
           <a href="../">通用盲评台 ↗</a><a href="../examples/">影像案例 ↗</a>
         </div>
       </nav>
     </header>
     <main class="wrap">
-      <section class="hero">
-        <div>
-          <p class="eyebrow">HTML 网页生成 Agent　/　项目三</p>
-          <h1>网页生成与视觉改稿评测</h1>
-          <p>
-            比较设计约束与参考图的生成效果，或逐版复核《绘览江生》的局部改稿。
+      <section class="hero" aria-labelledby="studio-title">
+        <div class="hero-copy">
+          <p class="eyebrow">HTML AGENT <span>/</span> DESIGN REVIEW</p>
+          <h1 id="studio-title">网页生成<span>视觉评测台</span></h1>
+          <p class="hero-meta">
+            <span>3 组案例 · 12 份交互网页</span><span>双人交叉盲评</span>
           </p>
+          <button class="hero-start" id="hero-score">
+            进入打分台 <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-sheet"></div>
+          <img width="1080" height="590" src="media/studio-knot.webp" alt="" />
         </div>
       </section>
       <section id="live-examples" aria-labelledby="preview-heading">
         <div class="sectionhead">
-          <h2 id="preview-heading">案例预览</h2>
-          <span class="sub">仿真样本 · 可直接操作</span>
+          <h2 id="preview-heading">评审工作流</h2>
+          <span class="sub batch-note">面试演示批次 · 仿真样本</span>
         </div>
+        <nav id="flow-steps" aria-label="评审流程">
+          <button data-step="assign">领取任务</button>
+          <button data-step="preview">A/B 网页对照</button>
+          <button data-step="score">进入打分台</button>
+          <button data-step="receipts">交卷记录</button>
+          <button data-step="summary">汇总报告</button>
+          <button data-step="arbitrate">分歧仲裁</button>
+        </nav>
+        <section id="flow-desk" hidden></section>
         <div class="example-choices" aria-label="选择案例">
           <button data-example="T001" aria-pressed="true">
             <img
@@ -55,6 +74,18 @@
         <div class="example-actions">
           <p id="example-hint" role="status"></p>
           <div>
+            <label id="score-case-label" hidden
+              >评分案例
+              <select id="score-case">
+                <option value="T001">建筑展厅</option>
+                <option value="T002">声音工具订阅页</option>
+                <option value="T003">城市步行看板</option>
+              </select></label
+            >
+            <label id="reviewer-label"
+              >本题评审
+              <select id="case-reviewer" aria-label="本题评审"></select
+            ></label>
             <button id="preview-reference">放大参考图</button>
             <button id="preview-report" aria-pressed="false">
               查看分歧仲裁
@@ -190,7 +221,7 @@
         </div>
       </form>
     </dialog>
-    <script src="examples-preview.js"></script>
+    <script src="examples-preview.js?v=atelier2"></script>
     <script src="cases.js"></script>
     <script src="studio.js"></script>
   </body>

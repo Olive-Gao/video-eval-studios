@@ -114,13 +114,89 @@
       margin-right: 10px;
     }
   </style>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body,
+    .embedded body {
+      background: #fafaf8;
+      color: #191925;
+      font-family: Arial, "PingFang SC", sans-serif;
+    }
+    h1 {
+      font-family: Arial, "PingFang SC", sans-serif;
+      letter-spacing: -0.055em;
+    }
+    h2 {
+      font-size: 22px;
+      letter-spacing: -0.035em;
+    }
+    .muted,
+    small {
+      color: #62616c;
+    }
+    a,
+    button {
+      color: #2639c7;
+    }
+    button[aria-pressed="true"] {
+      background: #2628ba;
+      color: white;
+    }
+    button,
+    select,
+    input {
+      border: 1px solid #c9c8d2;
+      border-radius: 5px;
+    }
+    th {
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      background: #f0eff5;
+    }
+    article {
+      border-color: #d1d0d9;
+      border-radius: 8px;
+    }
+    .votes div {
+      background: #f1effd;
+      border-radius: 5px;
+    }
+    .votes div:nth-child(2) {
+      background: #f9f2ec;
+    }
+    #headline {
+      font-size: 15px;
+      font-weight: 650;
+      padding: 14px 0;
+      border-block: 1px solid #ceccd7;
+    }
+    .embedded #source-control:not([hidden]) {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #5364ee;
+    }
+  </style>
   <main>
     <a id="back">返回对照盲评台</a>
     <h1>HTML 网页盲评报告</h1>
+    <label id="source-control" hidden
+      >数据来源
+      <select id="vote-source">
+        <option value="local">本机已提交评分</option>
+        <option value="sample">预置仿真双评</option>
+      </select></label
+    >
     <p id="headline"></p>
     <button id="overview">总览报告</button>
     <button id="conflicts">争议仲裁队列</button>
     <button id="download">导出终审 JSON</button>
+    <button id="download-report" hidden>导出本机汇总 JSON</button>
     <section id="content"></section>
   </main>
   <script>
@@ -138,9 +214,56 @@
               "'": "&#39;",
             })[c],
         );
-    const storage = "arbitration:" + data.id,
-      decisions = JSON.parse(localStorage.getItem(storage) || "{}");
+    const query = new URLSearchParams(location.search);
+    const flow = query.get("flow") === "1";
+    const local = flow && query.get("source") !== "sample";
+    const source = $("vote-source");
+    $("source-control").hidden = !flow;
+    source.value = local ? "local" : "sample";
+    source.onchange = () => {
+      const url = new URL(location.href);
+      url.searchParams.set("source", source.value);
+      url.hash = queue ? "conflicts" : "";
+      location.replace(url.href);
+    };
+    const storage = "arbitration:" + data.id + (local ? ":local" : "");
+    let decisions, rows;
+    function loadRows() {
+      const saved = JSON.parse(localStorage.getItem(storage) || "{}");
+      decisions = {};
+      rows = data.rows.map((original) => {
+        if (!local) {
+          if (saved[original.id]) decisions[original.id] = saved[original.id];
+          return original;
+        }
+        const votes = original.reviewers
+          .map((reviewer) =>
+            JSON.parse(
+              localStorage.getItem(
+                "html-vote:" + data.id + ":" + original.id + ":" + reviewer,
+              ) || "null",
+            ),
+          )
+          .filter(Boolean);
+        const conflict =
+          votes.length === 2 &&
+          (votes[0].winner !== votes[1].winner ||
+            ["A", "B"].some(
+              (k) =>
+                (votes[0][k].severity === "P0") !==
+                (votes[1][k].severity === "P0"),
+            ));
+        const revision = votes.map((v) => v.submitted_at).join("|");
+        if (conflict && saved[original.id]?.revision === revision)
+          decisions[original.id] = saved[original.id];
+        return { ...original, votes, is_conflict: conflict, revision };
+      });
+    }
     let queue = location.hash === "#conflicts";
+    addEventListener("hashchange", () => {
+      queue = location.hash === "#conflicts";
+      render();
+    });
     function disputed(r) {
       return r.is_conflict;
     }
@@ -166,16 +289,26 @@
         reviewer: data.rows[0].reviewers[0],
       });
     function render() {
-      const dis = data.rows.filter(disputed),
-        agree = data.rows.filter(
+      loadRows();
+      const complete = rows.filter((r) => r.votes.length === 2);
+      const dis = rows.filter(disputed),
+        agree = complete.filter(
           (r) => r.votes[0].winner === r.votes[1].winner,
         ).length;
       $("headline").textContent =
-        data.label +
+        (local
+          ? "本机实填 · " +
+            rows.reduce((n, r) => n + r.votes.length, 0) +
+            " / " +
+            rows.reduce((n, r) => n + r.reviewers.length, 0) +
+            " 票已交 · " +
+            complete.length +
+            " 组完成双评"
+          : data.label) +
         " · " +
         data.rows.length +
         " 组配对 · 双评胜负一致率 " +
-        percent(agree, data.rows.length) +
+        percent(agree, complete.length) +
         " · " +
         dis.length +
         " 组分歧，已仲裁 " +
@@ -184,7 +317,7 @@
       $("overview").setAttribute("aria-pressed", !queue);
       $("conflicts").setAttribute("aria-pressed", queue);
       const stats = new Map();
-      for (const r of data.rows) {
+      for (const r of rows) {
         const final = decisions[r.id];
         for (const side of ["A", "B"]) {
           const name = r[side];
@@ -203,7 +336,7 @@
               stable: 0,
             });
           const s = stats.get(name);
-          if (final || !disputed(r)) {
+          if (r.votes.length === 2 && (final || !disputed(r))) {
             s.pairs++;
             s.win += (final?.winner || r.votes[0].winner) === side;
           }
@@ -265,7 +398,40 @@
             .join("") +
           "</table></div><small>¹ 仲裁后双方定级覆盖该配对的两份标注。配对胜率受对手构成影响。</small><h2>配对与问题回查</h2>";
       }
-      for (const r of queue ? dis : data.rows) {
+      if (local && !queue) {
+        html +=
+          "<h2>本机评分明细</h2><div class='overflow'><table><tr><th>配对 / 评审</th><th>作品</th><th>内容</th><th>视觉</th><th>交互</th><th>改稿</th><th>加权分 / 100</th><th>胜方与依据</th></tr>";
+        for (const r of rows)
+          for (const vote of r.votes)
+            for (const side of ["A", "B"]) {
+              const points = [
+                "content",
+                "visual",
+                "interaction",
+                "revision",
+              ].map((d) => vote[side].ratings?.[d]);
+              const weighted = points.every(Number.isInteger)
+                ? (
+                    points.reduce((n, p, i) => n + p * [25, 30, 25, 20][i], 0) /
+                    3
+                  ).toFixed(1)
+                : "—";
+              html +=
+                "<tr>" +
+                [
+                  r.id + " / " + vote.reviewer,
+                  side,
+                  ...points.map((x) => x ?? "—"),
+                  weighted,
+                  vote.winner + " · " + vote.notes,
+                ]
+                  .map((x) => "<td>" + esc(x) + "</td>")
+                  .join("") +
+                "</tr>";
+            }
+        html += "</table></div>";
+      }
+      for (const r of queue ? dis : rows) {
         html +=
           "<article><b>" +
           esc(r.id + " · " + r.question) +
@@ -352,7 +518,9 @@
                 ? "已仲裁 · " + decisions[r.id].winner
                 : disputed(r)
                   ? "待仲裁"
-                  : "一致 · " + r.votes[0].winner,
+                  : r.votes.length < 2
+                    ? "已交 " + r.votes.length + " / 2，等待评审"
+                    : "一致 · " + r.votes[0].winner,
             ) +
             "　" +
             tags
@@ -362,12 +530,28 @@
         }
         html += "</article>";
       }
-      $("content").innerHTML = html || (queue ? "本批暂无分歧" : "暂无记录");
+      $("content").innerHTML =
+        html ||
+        (queue
+          ? local
+            ? "当前没有待仲裁分歧。双方提交后，如胜方不同或 P0 定级不一致，配对会出现在这里。"
+            : "本批暂无分歧"
+          : "暂无记录");
     }
     $("content").onsubmit = (e) => {
       e.preventDefault();
       const f = e.target;
-      decisions[f.dataset.id] = Object.fromEntries(new FormData(f));
+      const signed = rows.find((r) => r.id === f.dataset.id)?.revision;
+      loadRows();
+      const target = rows.find((r) => r.id === f.dataset.id);
+      if (!target?.is_conflict || (local && signed !== target.revision)) {
+        render();
+        return;
+      }
+      decisions[f.dataset.id] = {
+        ...Object.fromEntries(new FormData(f)),
+        ...(local ? { revision: signed } : {}),
+      };
       localStorage.setItem(storage, JSON.stringify(decisions));
       render();
     };
@@ -388,6 +572,32 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 500);
     };
+    $("download-report").hidden = !local;
+    $("download-report").onclick = () => {
+      loadRows();
+      const blob = new Blob(
+        [
+          JSON.stringify(
+            { batch: data.id, source: "本机提交", rows, decisions },
+            null,
+            2,
+          ),
+        ],
+        { type: "application/json" },
+      );
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "本机盲评汇总.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    };
+    addEventListener("storage", (e) => {
+      if (
+        e.key === storage ||
+        (local && e.key?.startsWith("html-vote:" + data.id + ":"))
+      )
+        render();
+    });
     render();
   </script>
 </html>

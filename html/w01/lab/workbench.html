@@ -262,6 +262,195 @@
         gap: 6px;
       }
     }
+    :root {
+      --ink: #1b1a22;
+      --green: #3735b7;
+      --line: #ceccd6;
+      --paper: #fafaf8;
+    }
+    body,
+    .embedded body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Arial, "PingFang SC", sans-serif;
+    }
+    header {
+      background: #202028;
+    }
+    h1 {
+      font-family: Arial, "PingFang SC", sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.055em;
+    }
+    .meta,
+    small,
+    .status,
+    footer {
+      color: #60606d;
+    }
+    .tools {
+      gap: 6px;
+      border-color: var(--line);
+    }
+    button,
+    select,
+    .btn {
+      border: 1px solid #c9c7d0;
+      border-radius: 5px;
+    }
+    button:hover {
+      border-color: #5d58ba;
+    }
+    button[aria-pressed="true"],
+    .primary {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .scores,
+    .pair {
+      gap: 12px;
+    }
+    .bar {
+      background: #f3f2f6;
+    }
+    .pane,
+    .panel,
+    fieldset {
+      border-color: var(--line);
+      border-radius: 7px;
+    }
+    .stage {
+      background: #eae9ed;
+    }
+    .status.bad {
+      color: #a72b33;
+      background: #fff0eb;
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+    .panel {
+      padding: 18px;
+    }
+    .panel summary {
+      font-size: 21px;
+      letter-spacing: -0.035em;
+    }
+    .panel > p {
+      margin: 9px 0;
+    }
+    #scoring-context:not(:empty) {
+      font:
+        650 13px/1.5 Arial,
+        "PingFang SC",
+        sans-serif;
+      color: #444099;
+    }
+    #numeric-score {
+      margin: 16px 0;
+    }
+    .rating-card {
+      padding: 10px 16px 13px;
+      background: #f5f4ff;
+    }
+    .rating-card:nth-child(2) {
+      background: #f7f9ef;
+    }
+    .rating-card legend {
+      font:
+        700 15px Arial,
+        "PingFang SC",
+        sans-serif;
+      padding: 0 5px;
+    }
+    .rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid #d9d7e4;
+      font-size: 14px;
+    }
+    .rating-row small {
+      font-size: 11px;
+      color: #696774;
+    }
+    .rating-scale {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .rating-scale label {
+      position: relative;
+      cursor: pointer;
+    }
+    .rating-scale input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+    .rating-scale span {
+      display: grid;
+      place-items: center;
+      min-width: 32px;
+      height: 30px;
+      border: 1px solid #cfccd8;
+      border-radius: 3px;
+      background: #fff;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+    }
+    .rating-scale input:checked + span {
+      color: #fff;
+      background: #3634b1;
+      border-color: #3634b1;
+    }
+    .rating-scale input:focus-visible + span {
+      outline: 3px solid #7772ff;
+      outline-offset: 1px;
+    }
+    .rating-total {
+      display: block;
+      font-size: 13px;
+      padding-top: 7px;
+      color: #373286;
+    }
+    #numeric-score .meta {
+      font-size: 12px;
+    }
+    #scores fieldset {
+      padding: 12px 15px;
+    }
+    .field select {
+      font-size: 14px;
+    }
+    textarea {
+      padding: 10px;
+      border-radius: 5px;
+    }
+    input[type="checkbox"] {
+      accent-color: #3c39b6;
+    }
+    dialog {
+      background: #fff;
+    }
+    dialog::backdrop {
+      background: #18172566;
+    }
+    @media (max-width: 650px) {
+      .panel {
+        padding: 10px;
+      }
+      .rating-scale span {
+        min-width: 30px;
+      }
+      .rating-card {
+        padding: 6px 9px 10px;
+      }
+      .bar {
+        padding: 7px 8px;
+      }
+    }
   </style>
   <header>
     <nav>
@@ -298,7 +487,16 @@
     </div>
     <div class="pair" id="pair"></div>
     <details class="panel" open>
-      <summary>评审记录</summary>
+      <summary>人工打分台</summary>
+      <p id="scoring-context" class="meta"></p>
+      <div id="numeric-score" hidden>
+        <div class="scores" id="rating-inputs"></div>
+        <p class="meta">
+          0 分：无法使用　1 分：需要较大修改　2 分：小修后可用　3
+          分：达到题面要求。内容、视觉、交互、改稿稳定性权重分别为
+          25%、30%、25%、20%。
+        </p>
+      </div>
       <p class="meta">
         首版判断可用性与模板特征，改稿版检查版式和保留项。提交前请核对两侧网页。
       </p>
@@ -320,7 +518,8 @@
         ></textarea>
       </label>
       <div class="controls">
-        <button id="export" class="primary">导出评审 JSON</button
+        <button id="submit-case" class="primary" hidden>提交本题评分</button
+        ><button id="export">导出评审 JSON</button
         ><span id="notice" role="status"></span>
       </div>
     </details>
@@ -376,6 +575,84 @@
     const $ = (id) => document.getElementById(id),
       sides = ["A", "B"],
       params = new URLSearchParams(location.search);
+    const inFlow = params.get("flow") === "1" && window.parent !== window;
+    const dims = [
+      ["content", "内容完整性", 25],
+      ["visual", "视觉表现", 30],
+      ["interaction", "交互可用性", 25],
+      ["revision", "改稿稳定性", 20],
+    ];
+    if (inFlow) {
+      $("numeric-score").hidden = false;
+      $("submit-case").hidden = false;
+      $("export").textContent = "导出整份任务包评分";
+      $("rating-inputs").innerHTML = sides
+        .map(
+          (side) =>
+            '<fieldset class="rating-card"><legend>作品 ' +
+            side +
+            "</legend>" +
+            dims
+              .map(
+                ([id, label, weight]) =>
+                  '<div class="rating-row"><span>' +
+                  label +
+                  " <small>" +
+                  weight +
+                  '%</small></span><div class="rating-scale" role="radiogroup" aria-label="作品 ' +
+                  side +
+                  " " +
+                  label +
+                  '">' +
+                  [0, 1, 2, 3]
+                    .map(
+                      (n) =>
+                        '<label><input type="radio" name="' +
+                        side +
+                        "-" +
+                        id +
+                        '" data-side="' +
+                        side +
+                        '" data-dim="' +
+                        id +
+                        '" value="' +
+                        n +
+                        '"><span>' +
+                        n +
+                        "</span></label>",
+                    )
+                    .join("") +
+                  "</div></div>",
+              )
+              .join("") +
+            '<b class="rating-total" id="weighted-' +
+            side +
+            '"></b></fieldset>',
+        )
+        .join("");
+    }
+    function displayRating() {
+      for (const side of sides) {
+        const scores = row()[side].ratings || {};
+        const complete = dims.every(([d]) => Number.isInteger(scores[d]));
+        $("weighted-" + side).textContent = complete
+          ? "加权分 " +
+            (
+              dims.reduce((sum, [d, , w]) => sum + scores[d] * w, 0) / 3
+            ).toFixed(1) +
+            " / 100"
+          : "四项评完后计算加权分";
+      }
+    }
+    $("rating-inputs").onchange = (event) => {
+      const { side, dim } = event.target.dataset;
+      if (!dim) return;
+      const ratings = (row()[side].ratings ??= {});
+      if (event.target.value === "") delete ratings[dim];
+      else ratings[dim] = Number(event.target.value);
+      displayRating();
+      save();
+    };
     const flags = ["紫蓝渐变", "均分三列卡片", "缺乏视觉焦点", "图标风格割裂"],
       issues = [
         "窄屏溢出",
@@ -583,6 +860,20 @@
       };
       $("task").value = idx;
       $("title").textContent = q().title;
+      if (inFlow) {
+        $("scoring-context").textContent =
+          pack.reviewer +
+          " · " +
+          t.id +
+          " · " +
+          q().title +
+          "　草稿自动保存在本浏览器，提交后进入本机报告。";
+        for (const input of $("rating-inputs").querySelectorAll("input"))
+          input.checked =
+            row()[input.dataset.side].ratings?.[input.dataset.dim] ===
+            Number(input.value);
+        displayRating();
+      }
       $("prompt").textContent = q().brief;
       $("notes").value = row().notes;
       $("winner").value = row().winner;
@@ -798,7 +1089,12 @@
     });
     new ResizeObserver(scale).observe($("pair"));
     if (document.documentElement.classList.contains("embedded"))
-      document.querySelector("details.panel").open = false;
+      document.querySelector("details.panel").open =
+        params.get("panel") === "score";
+    if (inFlow && params.get("panel") === "score") {
+      const panel = document.querySelector("details.panel");
+      document.querySelector("main").prepend(panel);
+    }
     function selectRound(r) {
       round = r;
       loadFrames();
@@ -877,6 +1173,37 @@
     $("notes").oninput = (e) => {
       row().notes = e.target.value;
       save();
+    };
+    $("submit-case").onclick = () => {
+      if (
+        !valid(row()) ||
+        !sides.every((side) =>
+          dims.every(([id]) => Number.isInteger(row()[side].ratings?.[id])),
+        )
+      ) {
+        $("notice").textContent =
+          "请补齐 A/B 四维评分、两侧的四项判定、综合胜方和判断依据。";
+        return;
+      }
+      const receipt = {
+        ...row(),
+        reviewer: pack.reviewer,
+        task: task().id,
+        submitted_at: new Date().toISOString(),
+      };
+      localStorage.setItem(
+        "html-vote:" + pack.batch + ":" + receipt.task + ":" + receipt.reviewer,
+        JSON.stringify(receipt),
+      );
+      $("notice").textContent = "已提交 " + receipt.task + "，计入本机报告。";
+      parent.postMessage(
+        {
+          type: "w01-submitted",
+          task: receipt.task,
+          reviewer: receipt.reviewer,
+        },
+        location.origin,
+      );
     };
     $("export").onclick = () => {
       const missing = pack.tasks.filter((t) => !valid(records[t.id]));
