@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Design Skill 实验设计</title
+  ><link rel="stylesheet" href="../studio.css" /><style>
+    main {
+      max-width: 980px;
+      margin: auto;
+      padding: 24px;
+    }
+    h1 {
+      font: bold clamp(28px, 4vw, 46px) serif;
+      margin: 18px 0;
+    }
+    section {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    article {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 17px;
+      margin: 12px 0;
+    }
+    pre {
+      white-space: pre-wrap;
+      font: inherit;
+    }
+    img {
+      width: min(100%, 500px);
+    }
+    button {
+      margin-top: 8px;
+    }
+  </style>
+  <main>
+    <a href="../">← 返回项目三</a>
+    <h1>Design Skill 实验设计</h1>
+    <p>
+      先用同一产品比较三种输入，再用相同基础提示对标其他产品。当前三道题和全部作品用于仿真演示。
+    </p>
+    <section>
+      <label>实验题目　<select id="topic"></select></label>
+      <p id="brief"></p>
+      <img id="ref" alt="本题版式参考图" />
+    </section>
+    <section>
+      <h2>首版生成 · 三组输入</h2>
+      <p>
+        主测对象为 MiniMax
+        Agent。每组开启新会话，固定产品版本、内容素材、生成轮次与采样次数，记录版本、日期和原始产物。将规则作为提示输入时记录为提示词约束，产品确实加载
+        Skill 时再记录调用方式。
+      </p>
+      <div id="groups"></div>
+    </section>
+    <section>
+      <h2>改稿与复核</h2>
+      <pre id="revision"></pre>
+      <p>
+        各组都从自己生成的首版执行相同改稿。评首版可用性时检查内容齐全、主次清楚、文字可读。评模板化时逐项标注共性视觉特征。按版式参考核对主图比例与标题层级，保留项逐一实操。若要比较跨任务的视觉多样性，应另做同组多页对照。
+      </p>
+    </section>
+    <section>
+      <h2>产品横评与数据回收</h2>
+      <p>
+        天工、Kimi 与 MiniMax 使用基础提示和相同素材。按产品和条件归档单文件
+        HTML。正式评审发匿名包，统筹人单独保管映射表。两位评审独立标注后汇总，胜方不同或
+        P0 定级冲突时进入仲裁。
+      </p>
+      <a href="workbench.html">打开匿名工作台 →</a>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    fetch("demo/questions.json")
+      .then((r) => r.json())
+      .then((qs) => {
+        qs.forEach((q, i) => $("topic").add(new Option(q.title, i)));
+        function draw() {
+          const q = qs[+$("topic").value];
+          $("brief").textContent = q.brief;
+          $("ref").src = "demo/" + q.ref;
+          const base =
+            q.brief + " 输出一个可独立运行的 HTML 文件，提供桌面和移动端布局。";
+          const rules =
+            "视觉方向取自展览编目。使用暖纸底、墨色字与克制的强调色，以标题、分类与说明组成三级字号。保证窄屏正文可读、按钮可操作。";
+          const ref =
+            "附本题参考图。参考标题层级、主视觉占比与留白。使用题目给定的内容。";
+          $("groups").replaceChildren();
+          for (const [i, txt] of [
+            base,
+            base + "\n" + rules,
+            base + "\n" + rules + "\n" + ref,
+          ].entries()) {
+            const card = document.createElement("article"),
+              h = document.createElement("h3"),
+              p = document.createElement("pre"),
+              b = document.createElement("button");
+            h.textContent = ["基础提示", "风格约束", "风格约束＋参考图"][i];
+            p.textContent = txt;
+            b.textContent = "复制提示词";
+            b.onclick = async () => {
+              await navigator.clipboard.writeText(txt);
+              b.textContent = "已复制";
+            };
+            card.append(h, p, b);
+            $("groups").append(card);
+          }
+          $("revision").textContent =
+            "本轮变更　" +
+            q.change.join("；") +
+            "。\n必须保留　" +
+            q.keep.join("；") +
+            "。\n完成判定　" +
+            q.done.join("；") +
+            "。";
+        }
+        $("topic").onchange = draw;
+        draw();
+      });
+  </script>
+</html>

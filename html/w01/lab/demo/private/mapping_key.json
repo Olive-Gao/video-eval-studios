@@ -1,0 +1,167 @@
+{
+  "batch": "e7477f0668176f57",
+  "tasks": {
+    "T001": {
+      "A": "天工超级智能体 · 基础提示",
+      "B": "Kimi · 基础提示",
+      "question": "q01",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T002": {
+      "A": "MiniMax Agent · 基础提示",
+      "B": "Kimi · 基础提示",
+      "question": "q01",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T003": {
+      "A": "天工超级智能体 · 基础提示",
+      "B": "MiniMax Agent · 基础提示",
+      "question": "q01",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T004": {
+      "A": "MiniMax Agent · 基础提示",
+      "B": "MiniMax Agent · 风格约束",
+      "question": "q01",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T005": {
+      "A": "MiniMax Agent · 风格约束",
+      "B": "MiniMax Agent · 约束＋参考图",
+      "question": "q01",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T006": {
+      "A": "MiniMax Agent · 基础提示",
+      "B": "MiniMax Agent · 约束＋参考图",
+      "question": "q01",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T007": {
+      "A": "天工超级智能体 · 基础提示",
+      "B": "MiniMax Agent · 基础提示",
+      "question": "q02",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T008": {
+      "A": "MiniMax Agent · 基础提示",
+      "B": "MiniMax Agent · 风格约束",
+      "question": "q02",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T009": {
+      "A": "MiniMax Agent · 约束＋参考图",
+      "B": "MiniMax Agent · 基础提示",
+      "question": "q02",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T010": {
+      "A": "MiniMax Agent · 风格约束",
+      "B": "MiniMax Agent · 约束＋参考图",
+      "question": "q02",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T011": {
+      "A": "天工超级智能体 · 基础提示",
+      "B": "Kimi · 基础提示",
+      "question": "q02",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T012": {
+      "A": "MiniMax Agent · 基础提示",
+      "B": "Kimi · 基础提示",
+      "question": "q02",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T013": {
+      "A": "MiniMax Agent · 约束＋参考图",
+      "B": "MiniMax Agent · 风格约束",
+      "question": "q03",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T014": {
+      "A": "Kimi · 基础提示",
+      "B": "天工超级智能体 · 基础提示",
+      "question": "q03",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T015": {
+      "A": "MiniMax Agent · 约束＋参考图",
+      "B": "MiniMax Agent · 基础提示",
+      "question": "q03",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T016": {
+      "A": "MiniMax Agent · 基础提示",
+      "B": "MiniMax Agent · 风格约束",
+      "question": "q03",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T017": {
+      "A": "天工超级智能体 · 基础提示",
+      "B": "MiniMax Agent · 基础提示",
+      "question": "q03",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T018": {
+      "A": "Kimi · 基础提示",
+      "B": "MiniMax Agent · 基础提示",
+      "question": "q03",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    }
+  }
+}

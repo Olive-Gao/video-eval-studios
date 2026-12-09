@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Design Skill 对照盲评 · 项目三</title>
+  <style>
+    :root {
+      --ink: #203c35;
+      --green: #175846;
+      --line: #cbd4c8;
+      --paper: #f5f4ef;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+    }
+    header {
+      background: #153e35;
+      color: #f6f6ea;
+    }
+    header nav,
+    main {
+      max-width: 1520px;
+      margin: auto;
+      padding: 14px clamp(14px, 3vw, 52px);
+    }
+    nav,
+    .tools,
+    .title,
+    .bar,
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    nav a {
+      color: inherit;
+      margin-left: 16px;
+    }
+    a {
+      color: var(--green);
+      text-underline-offset: 3px;
+    }
+    h1 {
+      font:
+        600 clamp(29px, 4vw, 49px) / 1.2 Georgia,
+        serif;
+      margin: 10px 0;
+    }
+    h2,
+    h3,
+    p {
+      margin: 6px 0;
+    }
+    .title {
+      padding: 18px 0;
+    }
+    .meta,
+    small {
+      color: #596a60;
+    }
+    .tools,
+    .controls {
+      justify-content: flex-start;
+    }
+    .tools {
+      padding: 13px 0;
+      border-block: 1px solid var(--line);
+      margin: 10px 0;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select,
+    .btn {
+      border: 1px solid #a6b8aa;
+      background: #fff;
+      padding: 7px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .primary,
+    [aria-pressed="true"] {
+      background: var(--green);
+      color: white;
+      border-color: var(--green);
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    .pair,
+    .scores {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .pane,
+    fieldset,
+    .panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      min-width: 0;
+    }
+    .bar {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .status {
+      font-size: 12px;
+      color: #556a60;
+    }
+    .bad {
+      color: #a22e20;
+      font-weight: 650;
+    }
+    .stage {
+      background: #e3e7df;
+      height: 480px;
+      overflow: hidden;
+      position: relative;
+    }
+    .stage iframe {
+      border: 0;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform-origin: top center;
+      background: white;
+    }
+    .panel {
+      padding: 16px;
+      margin: 15px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    fieldset {
+      padding: 14px;
+    }
+    legend {
+      font-weight: 700;
+    }
+    .field {
+      margin: 10px 0;
+    }
+    .field > label {
+      margin-right: 12px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 65px;
+      border: 1px solid var(--line);
+    }
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: inherit;
+      background: var(--paper);
+      max-width: min(520px, 95vw);
+      max-height: 90vh;
+    }
+    dialog::backdrop {
+      background: #15362c66;
+    }
+    #briefBox {
+      position: fixed;
+      inset: 0 0 0 auto;
+      height: 100%;
+      max-height: 100%;
+      margin: 0;
+      border-radius: 0;
+      width: 420px;
+      padding: 24px;
+    }
+    #briefBox img {
+      width: 100%;
+      cursor: zoom-in;
+    }
+    #light img {
+      max-width: min(80vw, 900px);
+    }
+    #light {
+      max-width: 92vw;
+    }
+    #criteria label {
+      display: block;
+      margin: 7px 0;
+    }
+    footer {
+      padding: 16px 0;
+      color: #5e6c61;
+      font-size: 13px;
+    }
+    #notice {
+      color: #903b20;
+    }
+    input[type="file"] {
+      max-width: 100%;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #ba843e;
+    }
+    @media (max-width: 750px) {
+      .pair,
+      .scores {
+        grid-template-columns: 1fr;
+      }
+      .stage {
+        height: 350px;
+      }
+      nav a {
+        margin-left: 6px;
+      }
+      .tools {
+        gap: 6px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <b>项目三　/　网页生成 Agent</b>
+      <div>
+        <a href="../">W01 改稿验收</a
+        ><a id="reportLink" href="demo/report.html">评测报告 ↗</a>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <section class="title">
+      <div>
+        <h1>Design Skill 对照盲评</h1>
+        <div class="meta" id="meta">加载评审任务…</div>
+      </div>
+      <button id="loadBtn">加载评审包</button>
+    </section>
+    <div class="controls">
+      <button id="prev" aria-label="上一组">←</button
+      ><select id="task" aria-label="配对任务"></select
+      ><button id="next" aria-label="下一组">→</button
+      ><strong id="progress"></strong>
+    </div>
+    <h2 id="title"></h2>
+    <p id="prompt"></p>
+    <div class="tools">
+      <button id="v1">首版</button><button id="v2">改稿版</button>　<button
+        id="desktop"
+      >
+        桌面 1024</button
+      ><button id="mobile">移动 390</button>　<button id="sync">同步滚动</button
+      ><button id="brief">参考图与验收条件</button>
+    </div>
+    <div class="pair" id="pair"></div>
+    <details class="panel" open>
+      <summary>评审记录</summary>
+      <p class="meta">
+        首版判断可用性与模板特征，改稿版检查版式和保留项。提交前请核对两侧网页。
+      </p>
+      <div id="scores" class="scores"></div>
+      <div class="field">
+        <label
+          >综合判定　<select id="winner">
+            <option value="">请选择</option>
+            <option value="A">A 胜</option>
+            <option value="B">B 胜</option>
+            <option value="平">平局</option>
+          </select></label
+        >
+      </div>
+      <label
+        >判断依据<textarea
+          id="notes"
+          placeholder="记录轮次、视口、操作和观察到的现象"
+        ></textarea>
+      </label>
+      <div class="controls">
+        <button id="export" class="primary">导出评审 JSON</button
+        ><span id="notice" role="status"></span>
+      </div>
+    </details>
+    <footer>
+      D / M 切换视口　·　V 切换轮次　·　S 同步滚动　·　R 参考图　·　← → 切换配对
+    </footer>
+  </main>
+  <dialog id="briefBox">
+    <div class="bar">
+      <b>参考图与验收条件</b
+      ><button onclick="this.closest('dialog').close()">关闭</button>
+    </div>
+    <img id="ref" alt="本题版式参考图" />
+    <div id="criteria"></div>
+  </dialog>
+  <dialog id="light">
+    <img id="zoom" alt="放大的参考图" /><button
+      onclick="this.closest('dialog').close()"
+    >
+      关闭大图
+    </button>
+  </dialog>
+  <dialog id="loader">
+    <h2>加载评审包</h2>
+    <p>
+      选择同批次的题目配置与匿名任务包。批次目录须通过本地 HTTP 服务提供 pages/
+      与参考图。
+    </p>
+    <form id="loadForm">
+      <p>
+        <label
+          >批次目录（相对本页）<input required id="folder" value="demo"
+        /></label>
+      </p>
+      <p>
+        <label
+          >题目配置 <input required id="qfile" type="file" accept=".json"
+        /></label>
+      </p>
+      <p>
+        <label
+          >评审任务 <input required id="tfile" type="file" accept=".json"
+        /></label>
+      </p>
+      <button>加载</button>
+      <button type="button" onclick="this.closest('dialog').close()">
+        取消
+      </button>
+      <p id="loadError"></p>
+    </form>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      sides = ["A", "B"],
+      params = new URLSearchParams(location.search);
+    const flags = ["紫蓝渐变", "均分三列卡片", "缺乏视觉焦点", "图标风格割裂"],
+      issues = [
+        "窄屏溢出",
+        "改稿交互回退",
+        "内容错位",
+        "缺少入口",
+        "参考图过度照搬",
+        "资源失效",
+      ];
+    let pack,
+      questions,
+      base,
+      records = {},
+      idx = 0,
+      round = params.get("round") === "v2" ? "v2" : "v1",
+      view = params.get("viewport") === "mobile" ? "mobile" : "desktop",
+      sync = false,
+      seq = 0;
+    const tokens = {},
+      key = () => "html-blind:" + pack.batch + ":" + pack.reviewer,
+      task = () => pack.tasks[idx],
+      row = () => records[task().id],
+      q = () => questions.find((q) => q.id === task().question);
+    const empty = () => ({
+      usable: null,
+      fit: "",
+      stable: "",
+      severity: "",
+      flags: [],
+      issues: [],
+      auto: {},
+    });
+    const valid = (r) =>
+      r &&
+      r.winner &&
+      r.notes.trim() &&
+      sides.every(
+        (k) => r[k].usable !== null && r[k].severity && r[k].fit && r[k].stable,
+      );
+    function save() {
+      localStorage.setItem(key(), JSON.stringify(records));
+      $("progress").textContent =
+        pack.tasks.filter((t) => valid(records[t.id])).length +
+        " / " +
+        pack.tasks.length +
+        " 组已评";
+    }
+    function safeBase(raw) {
+      const u = new URL(raw.replace(/\/?$/, "/"), location.href);
+      if (u.origin !== location.origin) throw Error("批次须与工作台同源");
+      return u;
+    }
+    function path(p) {
+      const u = new URL(p, base);
+      if (u.origin !== base.origin || !u.pathname.startsWith(base.pathname))
+        throw Error("样本路径超出批次目录");
+      return u.href;
+    }
+    async function json(url) {
+      const r = await fetch(url);
+      if (!r.ok) throw Error("加载失败 " + r.status);
+      return r.json();
+    }
+    function init(p, qs, root) {
+      if (
+        !p.batch ||
+        !p.reviewer ||
+        !p.tasks?.length ||
+        !p.tasks.every(
+          (t) =>
+            t.id &&
+            qs.some((q) => q.id === t.question) &&
+            sides.every((k) => t[k]?.v1 && t[k]?.v2),
+        )
+      )
+        throw Error("任务包无任务，或题目配置不匹配");
+      base = root;
+      pack = p;
+      questions = qs;
+      records = JSON.parse(localStorage.getItem(key()) || "{}");
+      idx = Math.max(
+        0,
+        p.tasks.findIndex(
+          (t) =>
+            t.id ===
+            (params.get("task") || localStorage.getItem(key() + ":task")),
+        ),
+      );
+      $("task").replaceChildren(
+        ...p.tasks.map(
+          (t, i) =>
+            new Option(
+              t.id + " · " + qs.find((q) => q.id === t.question).title,
+              i,
+            ),
+        ),
+      );
+      $("meta").textContent =
+        (base.pathname.endsWith("/demo/") ? "仿真演示" : "导入批次") +
+        "　/　评审 " +
+        p.reviewer +
+        "　/　匿名 A、B 两侧";
+      $("reportLink").href = path("report.html");
+      render();
+    }
+    for (const k of sides) {
+      $("pair").insertAdjacentHTML(
+        "beforeend",
+        '<section class="pane"><div class="bar"><b>作品 ' +
+          k +
+          '</b><span class="status" id="status' +
+          k +
+          '"></span></div><div class="stage" id="stage' +
+          k +
+          '"></div></section>',
+      );
+    }
+    function makeSelect(k, f, title, values) {
+      return (
+        "<label>" +
+        title +
+        ' <select data-k="' +
+        k +
+        '" data-f="' +
+        f +
+        '"><option value="">请选择</option>' +
+        values
+          .map(
+            ([val, label]) =>
+              '<option value="' + val + '">' + label + "</option>",
+          )
+          .join("") +
+        "</select></label>"
+      );
+    }
+    function choice(k, f, title, list) {
+      return (
+        '<div class="field">' +
+        title +
+        "<br>" +
+        list
+          .map(
+            (s, i) =>
+              '<label><input type="checkbox" data-k="' +
+              k +
+              '" data-f="' +
+              f +
+              '" value="' +
+              s +
+              '">' +
+              s +
+              "</label>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function score(k) {
+      const list = (a) => a.map((x) => [x, x]);
+      return (
+        "<fieldset><legend>作品 " +
+        k +
+        '</legend><div class="field">' +
+        makeSelect(k, "usable", "首版视觉可用", [
+          ["true", "可用"],
+          ["false", "不可用"],
+        ]) +
+        "</div>" +
+        choice(k, "flags", "首版模板特征", flags) +
+        '<div class="field">' +
+        makeSelect(
+          k,
+          "fit",
+          "改稿版式与要求",
+          list(["符合", "部分符合", "偏离"]),
+        ) +
+        '</div><div class="field">' +
+        makeSelect(k, "stable", "保留项复核", list(["通过", "回归"])) +
+        '</div><div class="field">' +
+        makeSelect(
+          k,
+          "severity",
+          "最高问题定级",
+          list(["无", "P2", "P1", "P0"]),
+        ) +
+        "</div>" +
+        choice(k, "issues", "问题标签", issues) +
+        "</fieldset>"
+      );
+    }
+    $("scores").innerHTML = sides.map(score).join("");
+    function render() {
+      const t = task();
+      localStorage.setItem(key() + ":task", t.id);
+      records[t.id] ??= {
+        A: empty(),
+        B: empty(),
+        winner: "",
+        notes: "",
+        checks: [],
+      };
+      $("task").value = idx;
+      $("title").textContent = q().title;
+      $("prompt").textContent = q().brief;
+      $("notes").value = row().notes;
+      $("winner").value = row().winner;
+      $("notice").textContent = "";
+      $("prev").disabled = idx === 0;
+      $("next").disabled = idx === pack.tasks.length - 1;
+      for (const e of $("scores").querySelectorAll("[data-f]")) {
+        const v = row()[e.dataset.k][e.dataset.f];
+        if (e.type === "checkbox") e.checked = v.includes(e.value);
+        else e.value = v === null ? "" : String(v);
+      }
+      $("ref").src = path(q().ref);
+      $("zoom").src = $("ref").src;
+      $("criteria").replaceChildren();
+      for (const [f, title] of [
+        ["change", "本轮变更项"],
+        ["keep", "必须保留项"],
+        ["done", "完成判定标准"],
+      ]) {
+        const h = document.createElement("h3");
+        h.textContent = title;
+        $("criteria").append(h);
+        q()[f].forEach((s, i) => {
+          const l = document.createElement("label"),
+            c = document.createElement("input");
+          c.type = "checkbox";
+          const id = f + i;
+          c.checked = row().checks.includes(id);
+          c.onchange = () => {
+            row().checks = row().checks.filter((x) => x !== id);
+            if (c.checked) row().checks.push(id);
+            save();
+          };
+          l.append(c, " " + s);
+          $("criteria").append(l);
+        });
+      }
+      loadFrames();
+      save();
+    }
+    function buttons() {
+      for (const id of ["v1", "v2", "mobile", "desktop", "sync"])
+        $(id).setAttribute(
+          "aria-pressed",
+          id === round || id === view || (id === "sync" && sync),
+        );
+    }
+    function scale() {
+      for (const k of sides) {
+        const stage = $("stage" + k),
+          f = stage.firstChild;
+        if (!f) continue;
+        const w = view === "mobile" ? 390 : 1024,
+          ratio = Math.min(1, stage.clientWidth / w);
+        f.style.width = w + "px";
+        f.style.height = stage.clientHeight / ratio + "px";
+        f.style.transform = "translateX(-50%) scale(" + ratio + ")";
+      }
+    }
+    function badge(k) {
+      const obs = row()[k].auto[round + "_" + view],
+        s = $("status" + k);
+      s.className = "status";
+      s.textContent = "检测中";
+      if (!obs?.checked) return;
+      const msgs = [];
+      if (obs.overflow > 2) msgs.push("横向溢出 " + obs.overflow + "px");
+      if (obs.errors.length) msgs.push("运行报错 " + obs.errors.length);
+      s.textContent = msgs.join(" · ") || "未检测到溢出或报错";
+      s.title = obs.errors.join("\n");
+      if (msgs.length) s.classList.add("bad");
+    }
+    // This function is serialized into the isolated sample, before its own scripts.
+    function observe(token) {
+      const send = (type, data) =>
+        parent.postMessage({ token, type, data }, "*");
+      let skip = null;
+      function check() {
+        if (document.documentElement.clientWidth)
+          send(
+            "check",
+            Math.max(
+              0,
+              document.documentElement.scrollWidth -
+                document.documentElement.clientWidth,
+            ),
+          );
+      }
+      addEventListener("error", (e) =>
+        send("error", e.message || "运行时错误"),
+      );
+      addEventListener("unhandledrejection", (e) =>
+        send("error", String(e.reason)),
+      );
+      addEventListener("load", () => {
+        check();
+        new ResizeObserver(check).observe(
+          document.body || document.documentElement,
+        );
+      });
+      addEventListener("resize", check);
+      addEventListener("click", () => setTimeout(check, 50));
+      addEventListener("scroll", () => {
+        if (skip !== null && Math.abs(scrollY - skip) < 2) {
+          skip = null;
+          return;
+        }
+        const max = document.documentElement.scrollHeight - innerHeight;
+        send("scroll", max > 0 ? scrollY / max : 0);
+      });
+      addEventListener("message", (e) => {
+        if (e.source !== parent || e.data?.token !== token) return;
+        if (e.data.type === "scroll") {
+          skip = Math.round(
+            Math.max(0, document.documentElement.scrollHeight - innerHeight) *
+              e.data.ratio,
+          );
+          scrollTo(0, skip);
+        }
+      });
+      addEventListener("keydown", (e) => {
+        if (
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          !e.target.closest?.("input,textarea,select,[contenteditable=true]") &&
+          ["d", "m", "v", "s", "r", "ArrowLeft", "ArrowRight"].includes(e.key)
+        ) {
+          e.preventDefault();
+          send("key", e.key);
+        }
+      });
+    }
+    async function loadFrames() {
+      const n = ++seq;
+      buttons();
+      await Promise.all(
+        sides.map(async (k) => {
+          const stage = $("stage" + k);
+          stage.replaceChildren();
+          tokens[k] = "";
+          $("status" + k).textContent = "加载中…";
+          try {
+            const url = path(task()[k][round]),
+              res = await fetch(url);
+            if (!res.ok) throw Error("HTTP " + res.status);
+            const html = await res.text();
+            if (n !== seq) return;
+            const token = (tokens[k] = crypto.randomUUID()),
+              f = document.createElement("iframe");
+            f.setAttribute("sandbox", "allow-scripts allow-forms allow-modals");
+            f.title = "作品 " + k;
+            const doc = new DOMParser().parseFromString(html, "text/html"),
+              b = doc.createElement("base");
+            b.href = url;
+            const js = doc.createElement("script");
+            js.textContent =
+              "(" + observe.toString() + ")(" + JSON.stringify(token) + ")";
+            doc.head.prepend(b, js);
+            stage.append(f);
+            scale();
+            f.srcdoc = "<!doctype html>" + doc.documentElement.outerHTML;
+            badge(k);
+          } catch (e) {
+            if (n === seq)
+              $("status" + k).textContent = "样本加载失败 · " + e.message;
+          }
+        }),
+      );
+    }
+    addEventListener("message", (e) => {
+      const k = sides.find(
+        (k) =>
+          tokens[k] &&
+          e.data?.token === tokens[k] &&
+          e.source === $("stage" + k).firstChild?.contentWindow,
+      );
+      if (!k) return;
+      const { type, data } = e.data;
+      if (type === "key") {
+        hot(data);
+        return;
+      }
+      if (type === "scroll") {
+        if (sync && Number.isFinite(data)) {
+          const other = k === "A" ? "B" : "A";
+          $("stage" + other).firstChild?.contentWindow.postMessage(
+            {
+              type: "scroll",
+              ratio: Math.min(1, Math.max(0, data)),
+              token: tokens[other],
+            },
+            "*",
+          );
+        }
+        return;
+      }
+      const obs = (row()[k].auto[round + "_" + view] ??= {
+        checked: false,
+        overflow: 0,
+        errors: [],
+      });
+      if (type === "check") {
+        obs.checked = true;
+        obs.overflow = Math.max(obs.overflow, Number(data) || 0);
+      } else if (type === "error") {
+        const msg = String(data).slice(0, 250);
+        if (!obs.errors.includes(msg) && obs.errors.length < 20)
+          obs.errors.push(msg);
+      } else return;
+      badge(k);
+      save();
+    });
+    new ResizeObserver(scale).observe($("pair"));
+    function selectRound(r) {
+      round = r;
+      loadFrames();
+    }
+    function selectView(v) {
+      view = v;
+      loadFrames();
+    }
+    for (const v of ["desktop", "mobile"]) $(v).onclick = () => selectView(v);
+    for (const r of ["v1", "v2"]) $(r).onclick = () => selectRound(r);
+    $("sync").onclick = () => {
+      sync = !sync;
+      buttons();
+    };
+    $("brief").onclick = () => $("briefBox").showModal();
+    $("ref").onclick = () => $("light").showModal();
+    function move(d) {
+      if (idx + d >= 0 && idx + d < pack.tasks.length) {
+        idx += d;
+        render();
+      }
+    }
+    $("prev").onclick = () => move(-1);
+    $("next").onclick = () => move(1);
+    $("task").onchange = (e) => {
+      idx = +e.target.value;
+      render();
+    };
+    function hot(key) {
+      if (!pack || $("loader").open || $("light").open) return;
+      if ($("briefBox").open) {
+        if (key === "r") $("briefBox").close();
+        return;
+      }
+      const actions = {
+        d: "desktop",
+        m: "mobile",
+        s: "sync",
+        r: "brief",
+        v: round === "v1" ? "v2" : "v1",
+        ArrowRight: "next",
+        ArrowLeft: "prev",
+      };
+      if (actions[key]) $(actions[key]).click();
+    }
+    addEventListener("keydown", (e) => {
+      if (
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.target.closest("input,textarea,select,[contenteditable=true]")
+      )
+        hot(e.key);
+    });
+    $("scores").onchange = (e) => {
+      const el = e.target,
+        s = row()[el.dataset.k],
+        f = el.dataset.f;
+      if (el.type === "checkbox") {
+        s[f] = s[f].filter((x) => x !== el.value);
+        if (el.checked) s[f].push(el.value);
+      } else
+        s[f] =
+          f === "usable"
+            ? el.value === ""
+              ? null
+              : el.value === "true"
+            : el.value;
+      save();
+    };
+    $("winner").onchange = (e) => {
+      row().winner = e.target.value;
+      save();
+    };
+    $("notes").oninput = (e) => {
+      row().notes = e.target.value;
+      save();
+    };
+    $("export").onclick = () => {
+      const missing = pack.tasks.filter((t) => !valid(records[t.id]));
+      if (missing.length) {
+        $("notice").textContent =
+          "尚有 " + missing.length + " 组缺少判定或依据，首组 " + missing[0].id;
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([
+          JSON.stringify(
+            {
+              batch: pack.batch,
+              reviewer: pack.reviewer,
+              submitted_at: new Date().toISOString(),
+              rows: records,
+            },
+            null,
+            2,
+          ),
+        ]),
+      );
+      a.download = "result_" + pack.reviewer + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    };
+    $("loadBtn").onclick = () => $("loader").showModal();
+    $("loadForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const p = JSON.parse(await $("tfile").files[0].text()),
+          qs = JSON.parse(await $("qfile").files[0].text());
+        const root = safeBase($("folder").value);
+        init(p, qs, root);
+        const u = new URL(location.href);
+        u.search = new URLSearchParams({
+          base: $("folder").value,
+          reviewer: p.reviewer,
+        });
+        history.replaceState(null, "", u);
+        $("loader").close();
+      } catch (err) {
+        $("loadError").textContent = err.message;
+      }
+    };
+    (async () => {
+      try {
+        const root = safeBase(params.get("base") || "demo"),
+          reviewer = params.get("reviewer") || "r01";
+        if (!/^r\d+$/.test(reviewer)) throw Error("未知评审");
+        const [p, qs] = await Promise.all([
+          json(new URL("task_" + reviewer + ".json", root)),
+          json(new URL("questions.json", root)),
+        ]);
+        init(p, qs, root);
+      } catch (e) {
+        $("meta").textContent = e.message + "，可手动加载评审包。";
+      }
+    })();
+  </script>
+</html>

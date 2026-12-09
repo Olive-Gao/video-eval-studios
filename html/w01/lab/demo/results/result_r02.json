@@ -1,0 +1,652 @@
+{
+  "batch": "e7477f0668176f57",
+  "reviewer": "r02",
+  "rows": {
+    "T001": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": false,
+        "flags": [
+          "缺乏视觉焦点",
+          "均分三列卡片"
+        ],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "winner": "A",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T002": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "P1",
+        "issues": [
+          "窄屏溢出"
+        ],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 170,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "回归"
+      },
+      "B": {
+        "usable": false,
+        "flags": [
+          "缺乏视觉焦点",
+          "均分三列卡片"
+        ],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T003": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "P1",
+        "issues": [
+          "窄屏溢出"
+        ],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 170,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "回归"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T004": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "P1",
+        "issues": [
+          "窄屏溢出"
+        ],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 170,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "回归"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "符合",
+        "stable": "通过"
+      },
+      "winner": "B",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T005": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "符合",
+        "stable": "通过"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T006": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "P1",
+        "issues": [
+          "窄屏溢出"
+        ],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 170,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "回归"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "符合",
+        "stable": "通过"
+      },
+      "winner": "B",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T007": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T008": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "P1",
+        "issues": [
+          "改稿交互回退"
+        ],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": [
+              "分类按钮触发 TypeError"
+            ]
+          }
+        },
+        "fit": "符合",
+        "stable": "回归"
+      },
+      "winner": "B",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T009": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "winner": "A",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T010": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "P1",
+        "issues": [
+          "改稿交互回退"
+        ],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": [
+              "分类按钮触发 TypeError"
+            ]
+          }
+        },
+        "fit": "符合",
+        "stable": "回归"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "符合",
+        "stable": "通过"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T011": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": false,
+        "flags": [
+          "缺乏视觉焦点",
+          "均分三列卡片"
+        ],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T012": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": false,
+        "flags": [
+          "缺乏视觉焦点",
+          "均分三列卡片"
+        ],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T013": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "符合",
+        "stable": "通过"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T014": {
+      "A": {
+        "usable": false,
+        "flags": [
+          "缺乏视觉焦点",
+          "均分三列卡片"
+        ],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T015": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "winner": "A",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T016": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "符合",
+        "stable": "通过"
+      },
+      "winner": "B",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T017": {
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    },
+    "T018": {
+      "A": {
+        "usable": false,
+        "flags": [
+          "缺乏视觉焦点",
+          "均分三列卡片"
+        ],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "auto": {
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "fit": "部分符合",
+        "stable": "通过"
+      },
+      "winner": "平",
+      "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"
+    }
+  }
+}

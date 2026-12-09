@@ -1,0 +1,222 @@
+{
+  "batch": "e7477f0668176f57",
+  "reviewer": "r01",
+  "tasks": [
+    {
+      "id": "T001",
+      "question": "q01",
+      "A": {
+        "v1": "pages/d156b1b02f0fe40b0721.html",
+        "v2": "pages/1c14c3b4326e9ac781b5.html"
+      },
+      "B": {
+        "v1": "pages/269d29f228e487844df7.html",
+        "v2": "pages/6712258af029688366c2.html"
+      }
+    },
+    {
+      "id": "T002",
+      "question": "q01",
+      "A": {
+        "v1": "pages/a0f1f2da78852f9a3ffb.html",
+        "v2": "pages/b3ec758a65888ac215e7.html"
+      },
+      "B": {
+        "v1": "pages/269d29f228e487844df7.html",
+        "v2": "pages/6712258af029688366c2.html"
+      }
+    },
+    {
+      "id": "T003",
+      "question": "q01",
+      "A": {
+        "v1": "pages/d156b1b02f0fe40b0721.html",
+        "v2": "pages/1c14c3b4326e9ac781b5.html"
+      },
+      "B": {
+        "v1": "pages/a0f1f2da78852f9a3ffb.html",
+        "v2": "pages/b3ec758a65888ac215e7.html"
+      }
+    },
+    {
+      "id": "T004",
+      "question": "q01",
+      "A": {
+        "v1": "pages/a0f1f2da78852f9a3ffb.html",
+        "v2": "pages/b3ec758a65888ac215e7.html"
+      },
+      "B": {
+        "v1": "pages/3cff7dae7a7954e48bf0.html",
+        "v2": "pages/f5b734d1ca91d0383ec3.html"
+      }
+    },
+    {
+      "id": "T005",
+      "question": "q01",
+      "A": {
+        "v1": "pages/3cff7dae7a7954e48bf0.html",
+        "v2": "pages/f5b734d1ca91d0383ec3.html"
+      },
+      "B": {
+        "v1": "pages/3c74317f21f570614787.html",
+        "v2": "pages/e52b5ef07ea3501e35ce.html"
+      }
+    },
+    {
+      "id": "T006",
+      "question": "q01",
+      "A": {
+        "v1": "pages/a0f1f2da78852f9a3ffb.html",
+        "v2": "pages/b3ec758a65888ac215e7.html"
+      },
+      "B": {
+        "v1": "pages/3c74317f21f570614787.html",
+        "v2": "pages/e52b5ef07ea3501e35ce.html"
+      }
+    },
+    {
+      "id": "T007",
+      "question": "q02",
+      "A": {
+        "v1": "pages/95344681f8e64d86dd2b.html",
+        "v2": "pages/90b1524962d698087a0f.html"
+      },
+      "B": {
+        "v1": "pages/933a99b24b9fa13a7c27.html",
+        "v2": "pages/9404aae34091d67234f6.html"
+      }
+    },
+    {
+      "id": "T008",
+      "question": "q02",
+      "A": {
+        "v1": "pages/933a99b24b9fa13a7c27.html",
+        "v2": "pages/9404aae34091d67234f6.html"
+      },
+      "B": {
+        "v1": "pages/318c6bb74339a0be034d.html",
+        "v2": "pages/5dc14a6448da717a7c91.html"
+      }
+    },
+    {
+      "id": "T009",
+      "question": "q02",
+      "A": {
+        "v1": "pages/d9c8650d2cd029c0042e.html",
+        "v2": "pages/611b5800fe5b1a99d4ae.html"
+      },
+      "B": {
+        "v1": "pages/933a99b24b9fa13a7c27.html",
+        "v2": "pages/9404aae34091d67234f6.html"
+      }
+    },
+    {
+      "id": "T010",
+      "question": "q02",
+      "A": {
+        "v1": "pages/318c6bb74339a0be034d.html",
+        "v2": "pages/5dc14a6448da717a7c91.html"
+      },
+      "B": {
+        "v1": "pages/d9c8650d2cd029c0042e.html",
+        "v2": "pages/611b5800fe5b1a99d4ae.html"
+      }
+    },
+    {
+      "id": "T011",
+      "question": "q02",
+      "A": {
+        "v1": "pages/95344681f8e64d86dd2b.html",
+        "v2": "pages/90b1524962d698087a0f.html"
+      },
+      "B": {
+        "v1": "pages/8a2dbf98e76e54e7936c.html",
+        "v2": "pages/1096ccffcb449ef42378.html"
+      }
+    },
+    {
+      "id": "T012",
+      "question": "q02",
+      "A": {
+        "v1": "pages/933a99b24b9fa13a7c27.html",
+        "v2": "pages/9404aae34091d67234f6.html"
+      },
+      "B": {
+        "v1": "pages/8a2dbf98e76e54e7936c.html",
+        "v2": "pages/1096ccffcb449ef42378.html"
+      }
+    },
+    {
+      "id": "T013",
+      "question": "q03",
+      "A": {
+        "v1": "pages/dd38904de3dd45849545.html",
+        "v2": "pages/0c7a4a9a5623a12ccfab.html"
+      },
+      "B": {
+        "v1": "pages/bf30a8c7e2ed9f7ca65f.html",
+        "v2": "pages/9490c2b32f5a5d8de44d.html"
+      }
+    },
+    {
+      "id": "T014",
+      "question": "q03",
+      "A": {
+        "v1": "pages/1580d3e3c32f1cc8e5eb.html",
+        "v2": "pages/44657d0d336dbf37161a.html"
+      },
+      "B": {
+        "v1": "pages/6b1b57e621789ffd7483.html",
+        "v2": "pages/28f02458b0acfb6f410f.html"
+      }
+    },
+    {
+      "id": "T015",
+      "question": "q03",
+      "A": {
+        "v1": "pages/dd38904de3dd45849545.html",
+        "v2": "pages/0c7a4a9a5623a12ccfab.html"
+      },
+      "B": {
+        "v1": "pages/39c5e1765c57f8030c61.html",
+        "v2": "pages/9b1fb13b2c1be15002af.html"
+      }
+    },
+    {
+      "id": "T016",
+      "question": "q03",
+      "A": {
+        "v1": "pages/39c5e1765c57f8030c61.html",
+        "v2": "pages/9b1fb13b2c1be15002af.html"
+      },
+      "B": {
+        "v1": "pages/bf30a8c7e2ed9f7ca65f.html",
+        "v2": "pages/9490c2b32f5a5d8de44d.html"
+      }
+    },
+    {
+      "id": "T017",
+      "question": "q03",
+      "A": {
+        "v1": "pages/6b1b57e621789ffd7483.html",
+        "v2": "pages/28f02458b0acfb6f410f.html"
+      },
+      "B": {
+        "v1": "pages/39c5e1765c57f8030c61.html",
+        "v2": "pages/9b1fb13b2c1be15002af.html"
+      }
+    },
+    {
+      "id": "T018",
+      "question": "q03",
+      "A": {
+        "v1": "pages/1580d3e3c32f1cc8e5eb.html",
+        "v2": "pages/44657d0d336dbf37161a.html"
+      },
+      "B": {
+        "v1": "pages/39c5e1765c57f8030c61.html",
+        "v2": "pages/9b1fb13b2c1be15002af.html"
+      }
+    }
+  ]
+}

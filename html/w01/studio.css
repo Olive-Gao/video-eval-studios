@@ -390,3 +390,27 @@ summary {
 #ledger h3 {
   font-size: 16px;
 }
+
+.labnav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+  margin: 18px 0 26px;
+}
+.labnav a {
+  display: grid;
+  gap: 5px;
+  padding: 16px 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-decoration: none;
+}
+.labnav a:hover {
+  border-color: var(--accent);
+  background: var(--pale);
+}
+.labnav span {
+  color: var(--mute);
+  font-size: 13px;
+}

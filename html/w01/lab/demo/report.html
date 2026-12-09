@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>HTML 盲评报告</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 15px/1.6 system-ui;
+      margin: 0;
+      background: #f4f3ed;
+      color: #1c3932;
+    }
+    main {
+      max-width: 1180px;
+      margin: auto;
+      padding: 4vw;
+    }
+    h1 {
+      font: bold 40px serif;
+      margin: 8px 0;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    button,
+    a,
+    select,
+    input {
+      font: inherit;
+    }
+    button,
+    a {
+      color: #185b4f;
+    }
+    button,
+    select,
+    input {
+      padding: 7px;
+      border: 1px solid #bbc7bf;
+      background: white;
+      border-radius: 5px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #174d40;
+      color: white;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: #fff;
+    }
+    th,
+    td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    article {
+      background: white;
+      border: 1px solid #ccd6cb;
+      margin: 12px 0;
+      padding: 18px;
+    }
+    .overflow {
+      overflow: auto;
+    }
+    .muted {
+      color: #55695d;
+    }
+    .votes {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .votes div {
+      min-width: 220px;
+      flex: 1;
+      background: #f4f5ef;
+      padding: 12px;
+    }
+    label {
+      display: inline-grid;
+      margin: 6px;
+    }
+    small {
+      font-size: 12px;
+    }
+    a {
+      margin-right: 10px;
+    }
+  </style>
+  <main>
+    <a id="back">返回对照盲评台</a>
+    <h1>HTML 网页盲评报告</h1>
+    <p id="headline"></p>
+    <button id="overview">总览报告</button>
+    <button id="conflicts">争议仲裁队列</button>
+    <button id="download">导出终审 JSON</button>
+    <section id="content"></section>
+  </main>
+  <script>
+    const data = {"id": "e7477f0668176f57", "label": "仿真演示", "rows": [{"id": "T001", "A": "天工超级智能体 · 基础提示", "B": "Kimi · 基础提示", "question": "q01", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "A", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T002", "A": "MiniMax Agent · 基础提示", "B": "Kimi · 基础提示", "question": "q01", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "P1", "issues": ["窄屏溢出"], "auto": {"v2_mobile": {"checked": true, "overflow": 170, "errors": []}}, "fit": "部分符合", "stable": "回归"}, "B": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "P1", "issues": ["窄屏溢出"], "auto": {"v2_mobile": {"checked": true, "overflow": 170, "errors": []}}, "fit": "部分符合", "stable": "回归"}, "B": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T003", "A": "天工超级智能体 · 基础提示", "B": "MiniMax Agent · 基础提示", "question": "q01", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "P1", "issues": ["窄屏溢出"], "auto": {"v2_mobile": {"checked": true, "overflow": 170, "errors": []}}, "fit": "部分符合", "stable": "回归"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "P1", "issues": ["窄屏溢出"], "auto": {"v2_mobile": {"checked": true, "overflow": 170, "errors": []}}, "fit": "部分符合", "stable": "回归"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T004", "A": "MiniMax Agent · 基础提示", "B": "MiniMax Agent · 风格约束", "question": "q01", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "P1", "issues": ["窄屏溢出"], "auto": {"v2_mobile": {"checked": true, "overflow": 170, "errors": []}}, "fit": "部分符合", "stable": "回归"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "B", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "P1", "issues": ["窄屏溢出"], "auto": {"v2_mobile": {"checked": true, "overflow": 170, "errors": []}}, "fit": "部分符合", "stable": "回归"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "B", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T005", "A": "MiniMax Agent · 风格约束", "B": "MiniMax Agent · 约束＋参考图", "question": "q01", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T006", "A": "MiniMax Agent · 基础提示", "B": "MiniMax Agent · 约束＋参考图", "question": "q01", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "P1", "issues": ["窄屏溢出"], "auto": {"v2_mobile": {"checked": true, "overflow": 170, "errors": []}}, "fit": "部分符合", "stable": "回归"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "B", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "P1", "issues": ["窄屏溢出"], "auto": {"v2_mobile": {"checked": true, "overflow": 170, "errors": []}}, "fit": "部分符合", "stable": "回归"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "B", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T007", "A": "天工超级智能体 · 基础提示", "B": "MiniMax Agent · 基础提示", "question": "q02", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T008", "A": "MiniMax Agent · 基础提示", "B": "MiniMax Agent · 风格约束", "question": "q02", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "P1", "issues": ["改稿交互回退"], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": ["分类按钮触发 TypeError"]}}, "fit": "符合", "stable": "回归"}, "winner": "B", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "P1", "issues": ["改稿交互回退"], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": ["分类按钮触发 TypeError"]}}, "fit": "符合", "stable": "回归"}, "winner": "B", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T009", "A": "MiniMax Agent · 约束＋参考图", "B": "MiniMax Agent · 基础提示", "question": "q02", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "A", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "A", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T010", "A": "MiniMax Agent · 风格约束", "B": "MiniMax Agent · 约束＋参考图", "question": "q02", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "P1", "issues": ["改稿交互回退"], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": ["分类按钮触发 TypeError"]}}, "fit": "符合", "stable": "回归"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "P1", "issues": ["改稿交互回退"], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": ["分类按钮触发 TypeError"]}}, "fit": "符合", "stable": "回归"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T011", "A": "天工超级智能体 · 基础提示", "B": "Kimi · 基础提示", "question": "q02", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T012", "A": "MiniMax Agent · 基础提示", "B": "Kimi · 基础提示", "question": "q02", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T013", "A": "MiniMax Agent · 约束＋参考图", "B": "MiniMax Agent · 风格约束", "question": "q03", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T014", "A": "Kimi · 基础提示", "B": "天工超级智能体 · 基础提示", "question": "q03", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T015", "A": "MiniMax Agent · 约束＋参考图", "B": "MiniMax Agent · 基础提示", "question": "q03", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "A", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "A", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T016", "A": "MiniMax Agent · 基础提示", "B": "MiniMax Agent · 风格约束", "question": "q03", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "B", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "符合", "stable": "通过"}, "winner": "B", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T017", "A": "天工超级智能体 · 基础提示", "B": "MiniMax Agent · 基础提示", "question": "q03", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}, {"id": "T018", "A": "Kimi · 基础提示", "B": "MiniMax Agent · 基础提示", "question": "q03", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "A": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}, {"reviewer": "r02", "A": {"usable": false, "flags": ["缺乏视觉焦点", "均分三列卡片"], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "auto": {"v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "fit": "部分符合", "stable": "通过"}, "winner": "平", "notes": "模拟标注，用于演示统计与复核；各项数据为预置示例。"}]}], "bench": "../workbench.html", "base": "demo"};
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+    const storage = "arbitration:" + data.id,
+      decisions = JSON.parse(localStorage.getItem(storage) || "{}");
+    let queue = false;
+    function disputed(r) {
+      const [x, y] = r.votes;
+      return (
+        x.winner !== y.winner ||
+        ["A", "B"].some(
+          (k) => (x[k].severity === "P0") !== (y[k].severity === "P0"),
+        )
+      );
+    }
+    function link(r, round = "v2", view = "mobile") {
+      const u = new URL(data.bench, location.href);
+      u.search = new URLSearchParams({
+        base: data.base,
+        reviewer: r.reviewers[0],
+        task: r.id,
+        round,
+        viewport: view,
+      });
+      return esc(u.href);
+    }
+    function percent(n, d) {
+      return d ? Math.round((1000 * n) / d) / 10 + "%" : "—";
+    }
+    $("back").href =
+      data.bench +
+      "?" +
+      new URLSearchParams({
+        base: data.base,
+        reviewer: data.rows[0].reviewers[0],
+      });
+    function render() {
+      const dis = data.rows.filter(disputed),
+        agree = data.rows.filter(
+          (r) => r.votes[0].winner === r.votes[1].winner,
+        ).length;
+      $("headline").textContent =
+        data.label +
+        " · " +
+        data.rows.length +
+        " 组配对 · 双评胜负一致率 " +
+        percent(agree, data.rows.length) +
+        " · " +
+        dis.length +
+        " 组分歧，已仲裁 " +
+        Object.keys(decisions).length +
+        " 组";
+      $("overview").setAttribute("aria-pressed", !queue);
+      $("conflicts").setAttribute("aria-pressed", queue);
+      const stats = new Map();
+      for (const r of data.rows) {
+        const final = decisions[r.id];
+        for (const side of ["A", "B"]) {
+          const name = r[side];
+          if (!stats.has(name))
+            stats.set(name, {
+              win: 0,
+              pairs: 0,
+              n: 0,
+              usable: 0,
+              template: 0,
+              level: [0, 0, 0],
+              checked: 0,
+              overflow: 0,
+              err: 0,
+              fit: 0,
+              stable: 0,
+            });
+          const s = stats.get(name);
+          if (final || !disputed(r)) {
+            s.pairs++;
+            s.win += (final?.winner || r.votes[0].winner) === side;
+          }
+          for (const vote of r.votes) {
+            const e = vote[side];
+            s.n++;
+            s.usable += e.usable;
+            s.fit += e.fit === "符合";
+            s.stable += e.stable === "通过";
+            s.template += new Set(e.flags).size >= 2;
+            const lv = final?.[side] || e.severity;
+            if (lv !== "无") s.level[+lv[1]]++;
+            const obs = Object.values(e.auto).filter((o) => o && o.checked);
+            if (obs.length) {
+              s.checked++;
+              s.overflow += obs.some((o) => o.overflow > 2);
+              s.err += obs.some((o) => o.errors?.length > 0);
+            }
+          }
+        }
+      }
+      let html = "";
+      if (!queue) {
+        html =
+          '<h2>实验组指标</h2><p class="muted">胜率按已定案配对统计，平局计入分母。其余指标按「评审 × 配对侧」统计，同一作品可多次入评。模板化指至少命中两项特征。自动检测以有检测记录的评审侧为分母，— 表示暂无记录。</p><div class="overflow"><table><tr>' +
+          [
+            "实验组",
+            "胜率",
+            "首版可用",
+            "模板化",
+            "版式符合",
+            "改稿通过",
+            "P0 / P1 / P2¹",
+            "溢出 / 报错",
+          ]
+            .map((x) => "<th>" + x + "</th>")
+            .join("") +
+          "</tr>" +
+          [...stats]
+            .map(
+              ([name, s]) =>
+                "<tr>" +
+                [
+                  esc(name),
+                  percent(s.win, s.pairs),
+                  percent(s.usable, s.n),
+                  percent(s.template, s.n),
+                  percent(s.fit, s.n),
+                  percent(s.stable, s.n),
+                  s.level.join(" / "),
+                  percent(s.overflow, s.checked) +
+                    " / " +
+                    percent(s.err, s.checked),
+                ]
+                  .map((x) => "<td>" + x + "</td>")
+                  .join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</table></div><small>¹ 仲裁后双方定级覆盖该配对的两份标注。配对胜率受对手构成影响。</small><h2>配对与问题回查</h2>";
+      }
+      for (const r of queue ? dis : data.rows) {
+        html +=
+          "<article><b>" +
+          esc(r.id + " · " + r.question) +
+          "</b>　" +
+          esc(r.A + " / " + r.B) +
+          '　<a href="' +
+          link(r) +
+          '" target="_blank">复核改稿 ↗</a><a href="' +
+          link(r, "v1", "desktop") +
+          '" target="_blank">查看首版 ↗</a>';
+        if (queue) {
+          html +=
+            '<div class="votes">' +
+            r.votes
+              .map(
+                (v) =>
+                  "<div><b>" +
+                  esc(v.reviewer + " · " + v.winner) +
+                  "</b>" +
+                  ["A", "B"]
+                    .map(
+                      (k) =>
+                        "<p>" +
+                        esc(
+                          k +
+                            " · " +
+                            [v[k].severity, ...v[k].flags, ...v[k].issues].join(
+                              " / ",
+                            ),
+                        ) +
+                        "</p>",
+                    )
+                    .join("") +
+                  esc(v.notes) +
+                  "</div>",
+              )
+              .join("") +
+            "</div>";
+          const d = decisions[r.id] || {};
+          const sel = (key, list) =>
+            '<select name="' +
+            key +
+            '">' +
+            list
+              .map(
+                (x) =>
+                  "<option " +
+                  (d[key] === x ? "selected" : "") +
+                  ">" +
+                  x +
+                  "</option>",
+              )
+              .join("") +
+            "</select>";
+          html +=
+            '<form data-id="' +
+            esc(r.id) +
+            '"><label>最终胜方' +
+            sel("winner", ["A", "B", "平"]) +
+            "</label>" +
+            ["A", "B"]
+              .map(
+                (k) =>
+                  "<label>" +
+                  k +
+                  " 定级" +
+                  sel(k, ["无", "P0", "P1", "P2"]) +
+                  "</label>",
+              )
+              .join("") +
+            '<label>仲裁依据<input required name="notes" value="' +
+            esc(d.notes || "") +
+            '"></label><button>保存仲裁</button></form>';
+        } else {
+          const tags = [
+            ...new Set(
+              r.votes.flatMap((v) => ["A", "B"].flatMap((k) => v[k].issues)),
+            ),
+          ];
+          html +=
+            "<p>" +
+            esc(
+              decisions[r.id]
+                ? "已仲裁 · " + decisions[r.id].winner
+                : disputed(r)
+                  ? "待仲裁"
+                  : "一致 · " + r.votes[0].winner,
+            ) +
+            "　" +
+            tags
+              .map((t) => '<a href="' + link(r) + '">' + esc(t) + "</a>")
+              .join("") +
+            "</p>";
+        }
+        html += "</article>";
+      }
+      $("content").innerHTML = html || (queue ? "本批暂无分歧" : "暂无记录");
+    }
+    $("content").onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target;
+      decisions[f.dataset.id] = Object.fromEntries(new FormData(f));
+      localStorage.setItem(storage, JSON.stringify(decisions));
+      render();
+    };
+    $("overview").onclick = () => {
+      queue = false;
+      render();
+    };
+    $("conflicts").onclick = () => {
+      queue = true;
+      render();
+    };
+    $("download").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify({ batch: data.id, decisions }, null, 2)]),
+      );
+      a.download = "arbitration_final.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    };
+    render();
+  </script>
+</html>

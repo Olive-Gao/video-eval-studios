@@ -1,0 +1,10 @@
+HTML 网页生成 Agent 对照盲评工具
+在本目录运行 python3 -m http.server 8000，访问 http://localhost:8000/workbench.html 。protocol.html 提供实验输入，demo/report.html 展示仿真汇总和分歧仲裁。
+附带三个题目，每题五组双轮作品。18 组比较覆盖主测产品内部三种条件的两两对照，以及三个产品使用基础提示的两两对照。演示产品名为实验组标签。样本、标注、检测示例和各项数值均为仿真。
+重新生成演示：python3 seed_mock_data.py --out my_demo
+正式发包：复制 demo/source 为 source，编辑 questions.json 与 refs/，替换 samples/题号/组名_v1.html 和 组名_v2.html 。使用独立可运行的单文件 HTML。发布前检查网页中显式模型署名。comparisons 可指定允许比较的组对，省略时使用全部组对。
+python3 pack_tasks.py --source source --out batch01 --reviewers 12
+在本机服务中打开 workbench.html?base=batch01&reviewer=r01，也可手动加载 questions.json 与对应任务包。向评审提供 workbench.html、所属任务 JSON、questions.json、refs/ 与 pages/，统筹人保管 private/、原始作品与解盲报告。匿名配对面向人工评审；网站上的仿真解盲报告是公开演示。两名独立评审与盲化流程由组织者执行。
+每位评审导出的 result_rXX.json 放到 batch01/results/。运行
+python3 generate_report.py --batch batch01 --results batch01/results --out batch01/report.html --label 正式盲评
+跨批次、重复、漏评或字段错误会终止汇总。胜负一致率按双人同判的任务比例计算。其余视觉指标以评审记录为单位，可用率不等于去重后的作品比例。移动端在浏览器按 390px 视口模拟。页面检测覆盖已访问的轮次与视口；观察记录保存最大溢出、运行时报错，不能覆盖全部交互。匿名工作台和仲裁决定按批次保存在当前浏览器。完成仲裁后导出终审 JSON 留档。
