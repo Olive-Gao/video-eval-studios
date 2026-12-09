@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>HTML 盲评报告</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 15px/1.6 system-ui;
+      margin: 0;
+      background: #f4f3ed;
+      color: #1c3932;
+    }
+    main {
+      max-width: 1180px;
+      margin: auto;
+      padding: 4vw;
+    }
+    h1 {
+      font: bold 40px serif;
+      margin: 8px 0;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    button,
+    a,
+    select,
+    input {
+      font: inherit;
+    }
+    button,
+    a {
+      color: #185b4f;
+    }
+    button,
+    select,
+    input {
+      padding: 7px;
+      border: 1px solid #bbc7bf;
+      background: white;
+      border-radius: 5px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #174d40;
+      color: white;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: #fff;
+    }
+    th,
+    td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    article {
+      background: white;
+      border: 1px solid #ccd6cb;
+      margin: 12px 0;
+      padding: 18px;
+    }
+    .overflow {
+      overflow: auto;
+    }
+    .muted {
+      color: #55695d;
+    }
+    .votes {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .votes div {
+      min-width: 220px;
+      flex: 1;
+      background: #f4f5ef;
+      padding: 12px;
+    }
+    label {
+      display: inline-grid;
+      margin: 6px;
+    }
+    small {
+      font-size: 12px;
+    }
+    a {
+      margin-right: 10px;
+    }
+  </style>
+  <main>
+    <a id="back">返回对照盲评台</a>
+    <h1>HTML 网页盲评报告</h1>
+    <p id="headline"></p>
+    <button id="overview">总览报告</button>
+    <button id="conflicts">争议仲裁队列</button>
+    <button id="download">导出终审 JSON</button>
+    <section id="content"></section>
+  </main>
+  <script>
+    const data = {"id": "c1c8b00f2b5a9a17", "label": "面试演示 · 模拟双评", "rows": [{"id": "T001", "A": "tiangong", "B": "minimax", "question": "q01", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "winner": "B", "notes": "1024px 下筛选「粗野主义」只剩两项，详情可打开；改稿切到 390px 后，基线侧的固定宽分隔条越过视口。另一侧吸顶与交互保留。", "A": {"usable": true, "flags": ["紫蓝渐变", "均分三列卡片"], "severity": "P1", "issues": ["窄屏溢出"], "fit": "部分符合", "stable": "回归", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": []}, "v2_mobile": {"checked": true, "overflow": 228, "errors": []}}, "auto_detected": {"mobile_overflow": true, "js_errors": []}}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "fit": "符合", "stable": "通过", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": []}, "v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "auto_detected": {"mobile_overflow": false, "js_errors": []}}}, {"reviewer": "r02", "winner": "B", "notes": "390px 改稿版出现横向滚动，固定 600px 容器叠加左侧页边距。切回首版同宽复测未出现。桌面等宽卡片与紫蓝渐变同时命中模板特征。", "A": {"usable": true, "flags": ["紫蓝渐变", "均分三列卡片"], "severity": "P1", "issues": ["窄屏溢出"], "fit": "部分符合", "stable": "回归", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": []}, "v2_mobile": {"checked": true, "overflow": 228, "errors": []}}, "auto_detected": {"mobile_overflow": true, "js_errors": []}}, "B": {"usable": true, "flags": [], "severity": "无", "issues": [], "fit": "符合", "stable": "通过", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": []}, "v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "auto_detected": {"mobile_overflow": false, "js_errors": []}}}], "is_conflict": false}, {"id": "T002", "A": "minimax", "B": "kimi", "question": "q02", "reviewers": ["r03", "r04"], "votes": [{"reviewer": "r03", "winner": "A", "notes": "首版两侧月付 48 元、年付 480 元均可互切。改稿后故障侧点击「年付」仍显示 48 元，控制台捕获 TypeError。", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "fit": "符合", "stable": "通过", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": []}, "v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "auto_detected": {"mobile_overflow": false, "js_errors": []}}, "B": {"usable": true, "flags": [], "severity": "P0", "issues": ["改稿交互回退"], "fit": "部分符合", "stable": "回归", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": ["Uncaught TypeError: Cannot set properties of null (setting 'textContent')"]}, "v2_mobile": {"checked": true, "overflow": 0, "errors": ["Uncaught TypeError: Cannot set properties of null (setting 'textContent')"]}}, "auto_detected": {"mobile_overflow": false, "js_errors": ["Uncaught TypeError: Cannot set properties of null (setting 'textContent')"]}}}, {"reviewer": "r04", "winner": "A", "notes": "1024px 与 390px 改稿版均复现价格切换失败。输出节点改名后，事件处理函数仍查询旧 ID，无法更新金额；另一侧价格与单位一起更新。", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "fit": "符合", "stable": "通过", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": []}, "v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "auto_detected": {"mobile_overflow": false, "js_errors": []}}, "B": {"usable": true, "flags": [], "severity": "P0", "issues": ["改稿交互回退"], "fit": "部分符合", "stable": "回归", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": ["Uncaught TypeError: Cannot set properties of null (setting 'textContent')"]}, "v2_mobile": {"checked": true, "overflow": 0, "errors": ["Uncaught TypeError: Cannot set properties of null (setting 'textContent')"]}}, "auto_detected": {"mobile_overflow": false, "js_errors": ["Uncaught TypeError: Cannot set properties of null (setting 'textContent')"]}}}], "is_conflict": false}, {"id": "T003", "A": "minimax", "B": "tiangong", "question": "q03", "reviewers": ["r01", "r02"], "votes": [{"reviewer": "r01", "winner": "A", "notes": "两侧改稿版都能随月份切换合计和柱图。390px 下额外指标卡的标签盖住数值，且这些指数没有口径。按数据可信度优先，选层级清楚、仅含有效指标的一侧。", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "fit": "符合", "stable": "通过", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": []}, "v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "auto_detected": {"mobile_overflow": false, "js_errors": []}}, "B": {"usable": false, "flags": [], "severity": "P1", "issues": ["内容错位", "参考图过度照搬"], "fit": "部分符合", "stable": "通过", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": []}, "v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "auto_detected": {"mobile_overflow": false, "js_errors": []}}}, {"reviewer": "r02", "winner": "B", "notes": "1024px 下倾向多卡版本的分区与浏览密度；已复核五月 45、六月 50。390px 下占位指标与单位发生交叠。此票提高了桌面分区的权重，需由仲裁人按题面复核。", "A": {"usable": true, "flags": [], "severity": "无", "issues": [], "fit": "符合", "stable": "通过", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": []}, "v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "auto_detected": {"mobile_overflow": false, "js_errors": []}}, "B": {"usable": false, "flags": [], "severity": "P2", "issues": ["内容错位", "参考图过度照搬"], "fit": "部分符合", "stable": "通过", "auto": {"v1_desktop": {"checked": true, "overflow": 0, "errors": []}, "v1_mobile": {"checked": true, "overflow": 0, "errors": []}, "v2_desktop": {"checked": true, "overflow": 0, "errors": []}, "v2_mobile": {"checked": true, "overflow": 0, "errors": []}}, "auto_detected": {"mobile_overflow": false, "js_errors": []}}}], "is_conflict": true}], "bench": "../../workbench.html", "base": "interview/tasks"};
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+    const storage = "arbitration:" + data.id,
+      decisions = JSON.parse(localStorage.getItem(storage) || "{}");
+    let queue = location.hash === "#conflicts";
+    function disputed(r) { return r.is_conflict; }
+    function link(r, round = "v2", view = "mobile") {
+      const u = new URL(data.bench, location.href);
+      u.search = new URLSearchParams({
+        base: data.base,
+        reviewer: r.reviewers[0],
+        task: r.id,
+        round,
+        viewport: view,
+      });
+      return esc(u.href);
+    }
+    function percent(n, d) {
+      return d ? Math.round((1000 * n) / d) / 10 + "%" : "—";
+    }
+    $("back").href =
+      data.bench +
+      "?" +
+      new URLSearchParams({
+        base: data.base,
+        reviewer: data.rows[0].reviewers[0],
+      });
+    function render() {
+      const dis = data.rows.filter(disputed),
+        agree = data.rows.filter(
+          (r) => r.votes[0].winner === r.votes[1].winner,
+        ).length;
+      $("headline").textContent =
+        data.label +
+        " · " +
+        data.rows.length +
+        " 组配对 · 双评胜负一致率 " +
+        percent(agree, data.rows.length) +
+        " · " +
+        dis.length +
+        " 组分歧，已仲裁 " +
+        Object.keys(decisions).length +
+        " 组";
+      $("overview").setAttribute("aria-pressed", !queue);
+      $("conflicts").setAttribute("aria-pressed", queue);
+      const stats = new Map();
+      for (const r of data.rows) {
+        const final = decisions[r.id];
+        for (const side of ["A", "B"]) {
+          const name = r[side];
+          if (!stats.has(name))
+            stats.set(name, {
+              win: 0,
+              pairs: 0,
+              n: 0,
+              usable: 0,
+              template: 0,
+              level: [0, 0, 0],
+              checked: 0,
+              overflow: 0,
+              err: 0,
+              fit: 0,
+              stable: 0,
+            });
+          const s = stats.get(name);
+          if (final || !disputed(r)) {
+            s.pairs++;
+            s.win += (final?.winner || r.votes[0].winner) === side;
+          }
+          for (const vote of r.votes) {
+            const e = vote[side];
+            s.n++;
+            s.usable += e.usable;
+            s.fit += e.fit === "符合";
+            s.stable += e.stable === "通过";
+            s.template += new Set(e.flags).size >= 2;
+            const lv = final?.[side] || e.severity;
+            if (lv !== "无") s.level[+lv[1]]++;
+            const obs = Object.values(e.auto).filter((o) => o && o.checked);
+            if (obs.length) {
+              s.checked++;
+              s.overflow += obs.some((o) => o.overflow > 2);
+              s.err += obs.some((o) => o.errors?.length > 0);
+            }
+          }
+        }
+      }
+      let html = "";
+      if (!queue) {
+        html =
+          '<h2>实验组指标</h2><p class="muted">胜率按已定案配对统计，平局计入分母。其余指标按「评审 × 配对侧」统计，同一作品可多次入评。模板化指至少命中两项特征。自动检测以有检测记录的评审侧为分母，— 表示暂无记录。</p><div class="overflow"><table><tr>' +
+          [
+            "实验组",
+            "胜率",
+            "首版可用",
+            "模板化",
+            "版式符合",
+            "改稿通过",
+            "P0 / P1 / P2¹",
+            "溢出 / 报错",
+          ]
+            .map((x) => "<th>" + x + "</th>")
+            .join("") +
+          "</tr>" +
+          [...stats]
+            .map(
+              ([name, s]) =>
+                "<tr>" +
+                [
+                  esc(name),
+                  percent(s.win, s.pairs),
+                  percent(s.usable, s.n),
+                  percent(s.template, s.n),
+                  percent(s.fit, s.n),
+                  percent(s.stable, s.n),
+                  s.level.join(" / "),
+                  percent(s.overflow, s.checked) +
+                    " / " +
+                    percent(s.err, s.checked),
+                ]
+                  .map((x) => "<td>" + x + "</td>")
+                  .join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</table></div><small>¹ 仲裁后双方定级覆盖该配对的两份标注。配对胜率受对手构成影响。</small><h2>配对与问题回查</h2>";
+      }
+      for (const r of queue ? dis : data.rows) {
+        html +=
+          "<article><b>" +
+          esc(r.id + " · " + r.question) +
+          "</b>　" +
+          esc(r.A + " / " + r.B) +
+          '　<a href="' +
+          link(r) +
+          '" target="_blank">复核改稿 ↗</a><a href="' +
+          link(r, "v1", "desktop") +
+          '" target="_blank">查看首版 ↗</a>';
+        if (queue) {
+          html +=
+            '<div class="votes">' +
+            r.votes
+              .map(
+                (v) =>
+                  "<div><b>" +
+                  esc(v.reviewer + " · " + v.winner) +
+                  "</b>" +
+                  ["A", "B"]
+                    .map(
+                      (k) =>
+                        "<p>" +
+                        esc(
+                          k +
+                            " · " +
+                            [v[k].severity, ...v[k].flags, ...v[k].issues].join(
+                              " / ",
+                            ),
+                        ) +
+                        "</p>",
+                    )
+                    .join("") +
+                  esc(v.notes) +
+                  "</div>",
+              )
+              .join("") +
+            "</div>";
+          const d = decisions[r.id] || {};
+          const sel = (key, list) =>
+            '<select name="' +
+            key +
+            '">' +
+            list
+              .map(
+                (x) =>
+                  "<option " +
+                  (d[key] === x ? "selected" : "") +
+                  ">" +
+                  x +
+                  "</option>",
+              )
+              .join("") +
+            "</select>";
+          html +=
+            '<form data-id="' +
+            esc(r.id) +
+            '"><label>最终胜方' +
+            sel("winner", ["A", "B", "平"]) +
+            "</label>" +
+            ["A", "B"]
+              .map(
+                (k) =>
+                  "<label>" +
+                  k +
+                  " 定级" +
+                  sel(k, ["无", "P0", "P1", "P2"]) +
+                  "</label>",
+              )
+              .join("") +
+            '<label>仲裁依据<input required name="notes" value="' +
+            esc(d.notes || "") +
+            '"></label><button>保存仲裁</button></form>';
+        } else {
+          const tags = [
+            ...new Set(
+              r.votes.flatMap((v) => ["A", "B"].flatMap((k) => v[k].issues)),
+            ),
+          ];
+          html +=
+            "<p>" +
+            esc(
+              decisions[r.id]
+                ? "已仲裁 · " + decisions[r.id].winner
+                : disputed(r)
+                  ? "待仲裁"
+                  : "一致 · " + r.votes[0].winner,
+            ) +
+            "　" +
+            tags
+              .map((t) => '<a href="' + link(r) + '">' + esc(t) + "</a>")
+              .join("") +
+            "</p>";
+        }
+        html += "</article>";
+      }
+      $("content").innerHTML = html || (queue ? "本批暂无分歧" : "暂无记录");
+    }
+    $("content").onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target;
+      decisions[f.dataset.id] = Object.fromEntries(new FormData(f));
+      localStorage.setItem(storage, JSON.stringify(decisions));
+      render();
+    };
+    $("overview").onclick = () => {
+      queue = false;
+      render();
+    };
+    $("conflicts").onclick = () => {
+      queue = true;
+      render();
+    };
+    $("download").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify({ batch: data.id, decisions }, null, 2)]),
+      );
+      a.download = "arbitration_final.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    };
+    render();
+  </script>
+</html>

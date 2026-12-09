@@ -74,7 +74,12 @@ def report(batch, results, out, label):
     for tid, t in key["tasks"].items():
         if {r["reviewer"] for r in entries[tid]} != set(t["reviewers"]):
             raise ValueError(f"{tid} 缺评，请补齐再出报")
-        rows.append(dict(id=tid, **t, votes=entries[tid]))
+        first, second = entries[tid]
+        conflict = first["winner"] != second["winner"] or any(
+            (first[k]["severity"] == "P0") != (second[k]["severity"] == "P0")
+            for k in ("A", "B")
+        )
+        rows.append(dict(id=tid, **t, votes=entries[tid], is_conflict=conflict))
     data = dict(
         id=key["batch"],
         label=label,

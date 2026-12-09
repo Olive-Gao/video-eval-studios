@@ -445,7 +445,11 @@
         ),
       );
       $("meta").textContent =
-        (base.pathname.endsWith("/demo/") ? "仿真演示" : "导入批次") +
+        (base.pathname.endsWith("/interview/tasks/")
+          ? "面试演示 · 仿真样本"
+          : base.pathname.endsWith("/demo/")
+            ? "仿真演示"
+            : "导入批次") +
         "　/　评审 " +
         p.reviewer +
         "　/　匿名 A、B 两侧";

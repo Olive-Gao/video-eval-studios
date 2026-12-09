@@ -1,0 +1,159 @@
+{
+  "batch": "c1c8b00f2b5a9a17",
+  "reviewer": "r01",
+  "simulated": true,
+  "rows": {
+    "T001": {
+      "winner": "B",
+      "notes": "1024px 下筛选「粗野主义」只剩两项，详情可打开；改稿切到 390px 后，基线侧的固定宽分隔条越过视口。另一侧吸顶与交互保留。",
+      "A": {
+        "usable": true,
+        "flags": [
+          "紫蓝渐变",
+          "均分三列卡片"
+        ],
+        "severity": "P1",
+        "issues": [
+          "窄屏溢出"
+        ],
+        "fit": "部分符合",
+        "stable": "回归",
+        "auto": {
+          "v1_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v1_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 228,
+            "errors": []
+          }
+        },
+        "auto_detected": {
+          "mobile_overflow": true,
+          "js_errors": []
+        }
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "fit": "符合",
+        "stable": "通过",
+        "auto": {
+          "v1_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v1_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "auto_detected": {
+          "mobile_overflow": false,
+          "js_errors": []
+        }
+      }
+    },
+    "T003": {
+      "winner": "A",
+      "notes": "两侧改稿版都能随月份切换合计和柱图。390px 下额外指标卡的标签盖住数值，且这些指数没有口径。按数据可信度优先，选层级清楚、仅含有效指标的一侧。",
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "fit": "符合",
+        "stable": "通过",
+        "auto": {
+          "v1_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v1_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "auto_detected": {
+          "mobile_overflow": false,
+          "js_errors": []
+        }
+      },
+      "B": {
+        "usable": false,
+        "flags": [],
+        "severity": "P1",
+        "issues": [
+          "内容错位",
+          "参考图过度照搬"
+        ],
+        "fit": "部分符合",
+        "stable": "通过",
+        "auto": {
+          "v1_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v1_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "auto_detected": {
+          "mobile_overflow": false,
+          "js_errors": []
+        }
+      }
+    }
+  }
+}

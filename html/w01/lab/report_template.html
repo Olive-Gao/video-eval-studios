@@ -122,15 +122,9 @@
         );
     const storage = "arbitration:" + data.id,
       decisions = JSON.parse(localStorage.getItem(storage) || "{}");
-    let queue = false;
+    let queue = location.hash === "#conflicts";
     function disputed(r) {
-      const [x, y] = r.votes;
-      return (
-        x.winner !== y.winner ||
-        ["A", "B"].some(
-          (k) => (x[k].severity === "P0") !== (y[k].severity === "P0"),
-        )
-      );
+      return r.is_conflict;
     }
     function link(r, round = "v2", view = "mobile") {
       const u = new URL(data.bench, location.href);

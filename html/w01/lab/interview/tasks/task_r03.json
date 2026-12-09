@@ -1,0 +1,18 @@
+{
+  "batch": "c1c8b00f2b5a9a17",
+  "reviewer": "r03",
+  "tasks": [
+    {
+      "id": "T002",
+      "question": "q02",
+      "A": {
+        "v1": "pages/30d90f1fb243742d8211.html",
+        "v2": "pages/cfb33c25f9a8bc303d3a.html"
+      },
+      "B": {
+        "v1": "pages/c6385a910c3594f8b94c.html",
+        "v2": "pages/eef9b46fcba7b7fbe878.html"
+      }
+    }
+  ]
+}

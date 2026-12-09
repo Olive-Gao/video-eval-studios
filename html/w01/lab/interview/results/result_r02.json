@@ -1,0 +1,159 @@
+{
+  "batch": "c1c8b00f2b5a9a17",
+  "reviewer": "r02",
+  "simulated": true,
+  "rows": {
+    "T001": {
+      "winner": "B",
+      "notes": "390px 改稿版出现横向滚动，固定 600px 容器叠加左侧页边距。切回首版同宽复测未出现。桌面等宽卡片与紫蓝渐变同时命中模板特征。",
+      "A": {
+        "usable": true,
+        "flags": [
+          "紫蓝渐变",
+          "均分三列卡片"
+        ],
+        "severity": "P1",
+        "issues": [
+          "窄屏溢出"
+        ],
+        "fit": "部分符合",
+        "stable": "回归",
+        "auto": {
+          "v1_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v1_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 228,
+            "errors": []
+          }
+        },
+        "auto_detected": {
+          "mobile_overflow": true,
+          "js_errors": []
+        }
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "fit": "符合",
+        "stable": "通过",
+        "auto": {
+          "v1_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v1_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "auto_detected": {
+          "mobile_overflow": false,
+          "js_errors": []
+        }
+      }
+    },
+    "T003": {
+      "winner": "B",
+      "notes": "1024px 下倾向多卡版本的分区与浏览密度；已复核五月 45、六月 50。390px 下占位指标与单位发生交叠。此票提高了桌面分区的权重，需由仲裁人按题面复核。",
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "fit": "符合",
+        "stable": "通过",
+        "auto": {
+          "v1_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v1_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "auto_detected": {
+          "mobile_overflow": false,
+          "js_errors": []
+        }
+      },
+      "B": {
+        "usable": false,
+        "flags": [],
+        "severity": "P2",
+        "issues": [
+          "内容错位",
+          "参考图过度照搬"
+        ],
+        "fit": "部分符合",
+        "stable": "通过",
+        "auto": {
+          "v1_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v1_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "auto_detected": {
+          "mobile_overflow": false,
+          "js_errors": []
+        }
+      }
+    }
+  }
+}

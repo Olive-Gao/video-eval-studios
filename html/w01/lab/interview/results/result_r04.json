@@ -1,0 +1,87 @@
+{
+  "batch": "c1c8b00f2b5a9a17",
+  "reviewer": "r04",
+  "simulated": true,
+  "rows": {
+    "T002": {
+      "winner": "A",
+      "notes": "1024px 与 390px 改稿版均复现价格切换失败。输出节点改名后，事件处理函数仍查询旧 ID，无法更新金额；另一侧价格与单位一起更新。",
+      "A": {
+        "usable": true,
+        "flags": [],
+        "severity": "无",
+        "issues": [],
+        "fit": "符合",
+        "stable": "通过",
+        "auto": {
+          "v1_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v1_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          }
+        },
+        "auto_detected": {
+          "mobile_overflow": false,
+          "js_errors": []
+        }
+      },
+      "B": {
+        "usable": true,
+        "flags": [],
+        "severity": "P0",
+        "issues": [
+          "改稿交互回退"
+        ],
+        "fit": "部分符合",
+        "stable": "回归",
+        "auto": {
+          "v1_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v1_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": []
+          },
+          "v2_desktop": {
+            "checked": true,
+            "overflow": 0,
+            "errors": [
+              "Uncaught TypeError: Cannot set properties of null (setting 'textContent')"
+            ]
+          },
+          "v2_mobile": {
+            "checked": true,
+            "overflow": 0,
+            "errors": [
+              "Uncaught TypeError: Cannot set properties of null (setting 'textContent')"
+            ]
+          }
+        },
+        "auto_detected": {
+          "mobile_overflow": false,
+          "js_errors": [
+            "Uncaught TypeError: Cannot set properties of null (setting 'textContent')"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "batch": "c1c8b00f2b5a9a17",
+  "reviewer": "r02",
+  "tasks": [
+    {
+      "id": "T001",
+      "question": "q01",
+      "A": {
+        "v1": "pages/20b70e3438b6768c92aa.html",
+        "v2": "pages/76dc61e4139b5ce5a227.html"
+      },
+      "B": {
+        "v1": "pages/0703a4129329770feeaa.html",
+        "v2": "pages/aba1bd060d114dfd7455.html"
+      }
+    },
+    {
+      "id": "T003",
+      "question": "q03",
+      "A": {
+        "v1": "pages/9e11d05740830d5261d5.html",
+        "v2": "pages/b4f93aeca187e9d356c7.html"
+      },
+      "B": {
+        "v1": "pages/f520e879721445de2e7f.html",
+        "v2": "pages/7a3e653511dace67dbb1.html"
+      }
+    }
+  ]
+}

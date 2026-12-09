@@ -414,3 +414,6 @@ summary {
   color: var(--mute);
   font-size: 13px;
 }
+
+.interview-links {display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;
+  padding:12px 16px;margin:-8px 0 24px;background:var(--pale);border-radius:8px}

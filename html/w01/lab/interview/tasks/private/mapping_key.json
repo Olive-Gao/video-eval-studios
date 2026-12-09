@@ -1,0 +1,32 @@
+{
+  "batch": "c1c8b00f2b5a9a17",
+  "tasks": {
+    "T001": {
+      "A": "tiangong",
+      "B": "minimax",
+      "question": "q01",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    },
+    "T002": {
+      "A": "minimax",
+      "B": "kimi",
+      "question": "q02",
+      "reviewers": [
+        "r03",
+        "r04"
+      ]
+    },
+    "T003": {
+      "A": "minimax",
+      "B": "tiangong",
+      "question": "q03",
+      "reviewers": [
+        "r01",
+        "r02"
+      ]
+    }
+  }
+}
