@@ -486,7 +486,7 @@
       ><button id="brief">参考图与验收条件</button>
     </div>
     <div class="pair" id="pair"></div>
-    <details class="panel" open>
+    <details class="panel" inert aria-busy="true" open>
       <summary>人工打分台</summary>
       <p id="scoring-context" class="meta"></p>
       <div id="numeric-score" hidden>
@@ -913,6 +913,9 @@
       }
       loadFrames();
       save();
+      const panel=document.querySelector("details.panel");
+      panel.inert=false;
+      panel.setAttribute("aria-busy","false");
     }
     function buttons() {
       for (const id of ["v1", "v2", "mobile", "desktop", "sync"])
