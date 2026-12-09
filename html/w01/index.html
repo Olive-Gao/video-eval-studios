@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>HTML 网页生成 Agent · 视觉评测工作台</title>
     <link rel="stylesheet" href="studio.css?v=atelier2" />
+    <style>
+      .interview-path { margin: 12px 0 18px; border-left: 3px solid #2649ce; background: #f5f6fa; padding: 12px 16px; }
+      .interview-path summary { font-weight: 700; cursor: pointer; }
+      .interview-path p { margin: 8px 0; line-height: 1.6; }
+      .interview-path div { display: flex; gap: 8px 20px; flex-wrap: wrap; }
+      .interview-path a { color: #233fb8; text-decoration: underline; }
+    </style>
   </head>
   <body>
     <header>
@@ -24,7 +31,7 @@
           <p class="eyebrow">HTML AGENT <span>/</span> DESIGN REVIEW</p>
           <h1 id="studio-title">网页生成<span>视觉评测台</span></h1>
           <p class="hero-meta">
-            <span>3 组案例 · 12 份交互网页</span><span>双人交叉盲评</span>
+            <span>3 组仿真案例 · 12 份交互网页</span><span>双人交叉盲评</span>
           </p>
           <button class="hero-start" id="hero-score">
             进入打分台 <span aria-hidden="true">↗</span>
@@ -40,6 +47,14 @@
           <h2 id="preview-heading">评审工作流</h2>
           <span class="sub batch-note">面试演示批次 · 仿真样本</span>
         </div>
+        <details class="interview-path" open>
+          <summary>订阅页改稿 · 从需求到回归</summary>
+          <p>把价格卡移到产品介绍之前，并用荧光绿标明计费周期。先在首版切换月付和年付，再对两侧改稿重复操作，检查 ¥48/月、¥480/年及窄屏排版。把失败的操作、轮次和视口写入评分依据。</p>
+          <div><a href="?example=T002&amp;step=preview#live-examples">打开订阅页 A/B 对照</a>
+          <a href="lab/protocol.html">查看三组 Design Skill 输入</a>
+          <a href="?example=T003&amp;step=arbitrate#live-examples">回看评分分歧</a></div>
+          <p class="sub">双轮网页与预置票决为模拟数据。你提交的现场评分单独汇总。Design Skill 对照比较基础提示、风格约束、约束加参考图三组输入。</p>
+        </details>
         <nav id="flow-steps" aria-label="评审流程">
           <button data-step="assign">领取任务</button>
           <button data-step="preview">A/B 网页对照</button>

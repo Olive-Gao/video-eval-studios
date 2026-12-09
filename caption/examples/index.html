@@ -306,6 +306,24 @@
       .top-split { grid-template-columns: 1fr; }
       .dual-header, .shot-row { grid-template-columns: 95px 1fr 1fr; }
     }
+    .case-guide { border-left: 3px solid var(--blue); background: #fff; padding: 10px 14px; line-height: 1.6; }
+    .case-guide p { margin: 3px 0; }
+    .case-guide button { margin-top: 4px; }
+    @media (max-width: 780px) {
+      html, body { height: auto; overflow: auto; }
+      body { display: block; }
+      .sidebar { width: 100%; }
+      .side-footer, .nav-group-title { display: none; }
+      .side-nav { display: flex; gap: 4px; overflow-x: auto; padding: 4px 8px; }
+      .nav-item { flex: none; }
+      .main-shell { height: auto; }
+      .header-bar { height: auto; padding: 10px; align-items: flex-start; flex-direction: column; }
+      .breadcrumb { flex-wrap: wrap; }
+      .view-pane { overflow: visible; }
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+      #view-ledger .panel { overflow-x: auto; }
+      .panel-subbar, .fb-ops { flex-wrap: wrap; }
+    }
   </style>
 </head>
 <body>
@@ -375,6 +393,11 @@
 
   <!-- ===== View 1: Main QA Workbench ===== -->
   <div id="view-qa" class="view-pane active">
+    <section class="case-guide">
+      <strong id="guideTitle"></strong>
+      <p id="guideAction"></p>
+      <button type="button" onclick="switchNav('ledger')">查看批次复盘与规则卡 →</button>
+    </section>
     <!-- Upper Half: Video Player + 4 Tabs -->
     <div class="top-split">
       <!-- Left: Video & Shot Pill Strip -->
@@ -527,6 +550,11 @@
 
   <!-- ===== View 2: Batch Ledger & Review (Matches Resume Metrics) ===== -->
   <div id="view-ledger" class="view-pane">
+    <section class="case-guide">
+      <strong>批次复盘 · 模拟台账</strong>
+      <p>退回率按首检退回数 ÷ 首检抽检数计算。以下批次与汇总数字用于演示统计口径。</p>
+      <button type="button" onclick="switchNav('qa')">← 返回当前样本复核</button>
+    </section>
     <div class="kpi-row">
       <div class="kpi-card">
         <div style="color:var(--text-3);font-size:12px;">团队累计验收交付量</div>
@@ -534,24 +562,24 @@
         <div style="color:var(--text-3);font-size:11.5px;">10–15s 动态视频切片为主</div>
       </div>
       <div class="kpi-card">
-        <div style="color:var(--text-3);font-size:12px;">个人累计抽检及疑难复核</div>
-        <div class="kpi-num" style="color:var(--blue);">1,820 条</div>
-        <div style="color:var(--text-3);font-size:11.5px;">含核心试标与批次退回仲裁</div>
+        <div style="color:var(--text-3);font-size:12px;">各批次首检抽检数合计</div>
+        <div class="kpi-num" style="color:var(--blue);">2,048 条</div>
+        <div style="color:var(--text-3);font-size:11.5px;">320 + 450 + 560 + 718</div>
       </div>
       <div class="kpi-card">
         <div style="color:var(--text-3);font-size:12px;">批次首检返工率变化</div>
-        <div class="kpi-num" style="color:var(--green);">8.00% → 5.71%</div>
-        <div style="color:var(--green);font-size:11.5px;">下降 2.29 个百分点</div>
+        <div class="kpi-num" style="color:var(--green);">8.13% → 5.71%</div>
+        <div style="color:var(--green);font-size:11.5px;">首批 26/320 · 末批 41/718</div>
       </div>
       <div class="kpi-card">
-        <div style="color:var(--text-3);font-size:12px;">高频 Top 2 退回原因</div>
+        <div style="color:var(--text-3);font-size:12px;">示例退回原因</div>
         <div class="kpi-num" style="font-size:15px;margin-top:6px;">方位左右混淆 / 运镜误判</div>
-        <div style="color:var(--text-3);font-size:11.5px;">已沉淀至飞书 A/B 对照卡与 Skill</div>
+        <div style="color:var(--text-3);font-size:11.5px;">按错因选择复核规则</div>
       </div>
     </div>
 
     <div class="panel" style="padding:14px 16px;">
-      <div style="font-weight:600;font-size:13.5px;margin-bottom:10px;">批次验收与退回归因台账（示例）</div>
+      <div style="font-weight:600;font-size:13.5px;margin-bottom:10px;">批次验收与退回归因台账（模拟）</div>
       <table class="ds-table">
         <thead>
           <tr><th>批次编号</th><th>交付量</th><th>首检抽检数</th><th>首检退回数</th><th>首检返工率</th><th>Top 高频误判归因</th><th>迭代动作</th></tr>
@@ -584,6 +612,12 @@
         </tbody>
       </table>
     </div>
+    <section class="case-guide">
+      <strong>试标规则卡 · 拍摄方位</strong>
+      <p>遇到“从背后拍摄”的分歧，先找脸、衣襟或背部等可见证据，再写拍摄方位。判断是否跟拍时，另查连续帧中的主体位置和前后景视差。</p>
+      <p>下一批试标时，让两人独立记录方位与证据，复查同类退回原因。</p>
+      <button type="button" id="ruleExample">回放林间跑者样例</button>
+    </section>
   </div>
 </div>
 
@@ -799,6 +833,20 @@ const video = document.getElementById('realVideo');
 const getTask = () => tasks[curTaskIdx];
 const getShot = sid => getTask().shots.find(s => s.id === sid) || getTask().shots[0];
 
+const caseHints = {
+  CAP_DEMO_001: '回放跑者的脸与前襟，判断原稿“从背后拍摄”是否成立。定位机改建议，采纳或恢复原稿，然后导出复核记录。',
+  CAP_DEMO_002: '先看背光坡面的色调，再定位第二段，比较亮点起止位置，核对画面左右与移动方向。',
+  CAP_DEMO_003: '以道路白线为参照，核对跑者朝向与影子落点，分别处理人物朝向和光影建议。'
+};
+const ruleExample = document.getElementById('ruleExample');
+ruleExample.onclick = () => {
+  const index = tasks.findIndex(task => builtInVideos.has(task) && task.task_id === 'CAP_DEMO_001');
+  if (index < 0) return;
+  switchNav('qa');
+  document.getElementById('taskSelect').value = index;
+  switchTask(index);
+  focusFeedback('FB_1_1');
+};
 function switchNav(name) {
   document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
   const navEl = document.getElementById('nav-' + name);
@@ -1233,6 +1281,7 @@ function exportReviewedJson() {
   const out = {
     exported_at: new Date().toISOString(),
     task_id: t.task_id,
+    task_source: builtInVideos.has(t) ? '演示素材与模拟机检建议' : '本机导入',
     batch: t.batch,
     final_captions: t.shots.map(s => ({
       shot_id: s.id, range: `${s.start}-${s.end}s`,
@@ -1248,6 +1297,10 @@ function exportReviewedJson() {
 
 function renderAll() {
   const t = getTask();
+  const demo = builtInVideos.has(t);
+  ruleExample.hidden = !tasks.some(task => builtInVideos.has(task) && task.task_id === 'CAP_DEMO_001');
+  document.getElementById('guideTitle').textContent = demo ? '试标与抽检 · 视频素材 / 模拟机检建议' : '抽检复核 · 本机导入任务';
+  document.getElementById('guideAction').textContent = demo ? caseHints[t.task_id] : '核对导入的原稿与建议，定位对应片段，保留人工决定后导出。';
   document.getElementById('feedbackNotice').innerText = builtInVideos.has(t)
     ? '演示用复核建议，可定位视频核对'
     : '导入正文已包含机检修改，等待人工确认';
